@@ -11,11 +11,11 @@ export const createClient = () =>
     supabaseKey!,
     {
       auth: {
-        // Noema handles the OAuth callback itself: the SPA is hash-routed, so
-        // after Google comes back to "/?code=..." the google.tsx callback runs
-        // the PKCE exchange explicitly and bridges the Supabase session into
-        // the Noema session. Turning the built-in detector off keeps that
-        // flow (and the URL cleanup) fully deterministic.
+        // Noema authenticates through its own session API (httpOnly cookie +
+        // Bearer token); these helpers stay wired for the optional Supabase
+        // Auth adoption (e.g. re-enabling "Continue with Google"). With the
+        // built-in URL detector off, any OAuth callback is handled explicitly
+        // and deterministically by the app when that day comes.
         detectSessionInUrl: false,
       },
     },

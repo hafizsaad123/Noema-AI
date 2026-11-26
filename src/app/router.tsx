@@ -49,8 +49,8 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
     if (!window.location.hash) {
       // Normalize to "#/", but PRESERVE the query string — dropping it would
       // be a cross-document navigation (full reload), which would lose
-      // OAuth returns like "/?code=<one-time PKCE code>" entirely. Keeping it
-      // makes this a same-document hash-only navigation.
+      // anything living in the query string entirely. Keeping it makes this a
+      // same-document hash-only navigation.
       window.location.replace(`${window.location.pathname}${window.location.search}#/`)
     }
     return () => window.removeEventListener('hashchange', onChange)

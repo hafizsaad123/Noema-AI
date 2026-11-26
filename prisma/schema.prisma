@@ -22,16 +22,13 @@ model User {
   email           String    @unique
   name            String?
   passwordHash    String
-  // Encrypted (AES-256-GCM, see src/lib/noema/vault.ts) copy of the password
-  // so users can view/download their credentials — Noema has no reset flow.
-  passwordVault   String?
   avatarColor     String    @default("#285DF5")
   onboarded       Boolean   @default(false)
   useCase         String?
   // Set when the user confirms ownership of the email via OTP code.
   emailVerifiedAt DateTime?
-  // Google OAuth subject id ("sub") for accounts created or linked through
-  // "Continue with Google" (Supabase Auth). Null for email+password accounts.
+  // Google OAuth subject id ("sub") — reserved for the optional "Continue
+  // with Google" flow (currently disabled). Null for email+password accounts.
   googleId        String?   @unique
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt

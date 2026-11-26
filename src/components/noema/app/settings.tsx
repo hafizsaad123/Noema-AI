@@ -2,7 +2,7 @@
 // All preference changes PATCH immediately and reconcile with the session.
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTheme } from 'next-themes'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -26,7 +26,6 @@ import {
 import { useRouter } from '@/app/router'
 import { useSessionStore } from '@/app/session-store'
 import { api, jsonBody, ApiError } from '@/lib/noema/client'
-import { SaveCredentialsCard } from '@/components/noema/auth/save-credentials'
 import { FadeIn, SPRING, SPRING_POP } from '@/components/noema/shared/motion'
 import { PageHeader } from '@/components/noema/shared/page'
 import { LoadingRows } from '@/components/noema/shared/states'
@@ -277,7 +276,6 @@ export function SettingsView() {
         <TabsContent value="profile">
           <FadeIn className="space-y-6">
             <ProfileSection />
-            <AccountCredentialsSection />
             <PasswordSection />
           </FadeIn>
         </TabsContent>
@@ -491,91 +489,6 @@ export function SettingsView() {
   )
 }
 
-/** The user's exact sign-in credentials — Noema's replacement for a reset flow. */
-function AccountCredentialsSection() {
-  const { session } = useSessionStore()
-  const [creds, setCreds] = useState<{
-    email: string
-    password: string | null
-    name: string
-    google: boolean
-  } | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let cancelled = false
-    api<{ email?: string; password?: string | null; name?: string; google?: boolean }>(
-      '/api/account/credentials'
-    )
-      .then((data) => {
-        if (!cancelled) {
-          setCreds({
-            email: data.email ?? '',
-            password: data.password ?? null,
-            name: data.name ?? '',
-            google: Boolean(data.google),
-          })
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setCreds(null)
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  if (loading || !session) {
-    return (
-      <>
-        <section className="space-y-1">
-          <h2 className="text-base font-semibold text-foreground">Your login details</h2>
-          <p className="text-sm text-muted-foreground">
-            Noema AI has no password reset — download your credentials and keep them safe.
-          </p>
-        </section>
-        <section className="rounded-2xl border border-border bg-card p-6 noema-shadow-soft">
-          <div className="noema-skeleton h-10 w-2/3 rounded-xl" aria-hidden="true" />
-        </section>
-      </>
-    )
-  }
-
-  return (
-    <>
-      <section className="space-y-1">
-        <h2 className="text-base font-semibold text-foreground">Your login details</h2>
-        <p className="text-sm text-muted-foreground">
-          Noema AI has no password reset facility — this is the only copy of your password. Download it
-          and keep the file safe.
-        </p>
-      </section>
-      {creds?.password ? (
-        <SaveCredentialsCard email={creds.email} password={creds.password} name={creds.name} compact />
-      ) : creds?.google ? (
-        <section className="rounded-2xl border border-border bg-card p-6 noema-shadow-soft">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            You signed in with <strong className="text-foreground">Google</strong> — use the
-            “Continue with Google” button on the sign-in page; there is no Noema password to
-            keep safe. Want email sign-in too? Set a password in the Password section below.
-          </p>
-        </section>
-      ) : (
-        <section className="rounded-2xl border border-border bg-card p-6 noema-shadow-soft">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            This account was created before password saving was introduced, so your original
-            password isn&apos;t stored. Set a new password below once — after that it will always be
-            visible and downloadable here.
-          </p>
-        </section>
-      )}
-    </>
-  )
-}
-
 function ProfileSection() {
   const { session, refresh } = useSessionStore()
   const [name, setName] = useState(session?.user.name ?? '')
@@ -661,32 +574,16 @@ function ProfileSection() {
   )
 }
 
+/** Change the sign-in password (the email reset flow is the recovery path). */
 function PasswordSection() {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // Google accounts that never set a Noema password: there is no "current
-  // password" to confirm — a signed-in session sets their first one here.
-  const [neverHadPassword, setNeverHadPassword] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    api<{ password?: string | null; google?: boolean }>('/api/account/credentials')
-      .then((data) => {
-        if (!cancelled) setNeverHadPassword(Boolean(data.google) && !data.password)
-      })
-      .catch(() => undefined)
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   const valid =
-    (neverHadPassword || currentPassword.length > 0) &&
-    newPassword.length >= 8 &&
-    newPassword === confirmPassword
+    currentPassword.length > 0 && newPassword.length >= 8 && newPassword === confirmPassword
 
   const submit = async () => {
     if (!valid || saving) return
@@ -696,15 +593,12 @@ function PasswordSection() {
       await api('/api/settings/profile', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(
-          neverHadPassword ? { newPassword } : { currentPassword, newPassword }
-        ),
+        body: JSON.stringify({ currentPassword, newPassword }),
       })
-      toast.success(neverHadPassword ? 'Password set' : 'Password updated')
+      toast.success('Password updated')
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
-      if (neverHadPassword) setNeverHadPassword(false)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not update your password.')
     } finally {
@@ -717,9 +611,8 @@ function PasswordSection() {
       <section className="space-y-1">
         <h2 className="text-base font-semibold text-foreground">Password</h2>
         <p className="text-sm text-muted-foreground">
-          {neverHadPassword
-            ? 'Set a password to also sign in with email (Google sign-in keeps working).'
-            : 'Change the password you use to sign in.'}
+          Change the password you use to sign in. Forgot it? Use “Forgot password?” on the
+          sign-in page.
         </p>
       </section>
       <section className="rounded-2xl border border-border bg-card p-6 noema-shadow-soft">
@@ -730,22 +623,20 @@ function PasswordSection() {
             void submit()
           }}
         >
-          {!neverHadPassword && (
-            <div className="space-y-2">
-              <Label htmlFor="current-password" className="text-sm font-medium">
-                Current password
-              </Label>
-              <Input
-                id="current-password"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-                className={FIELD_CLASS}
-              />
-            </div>
-          )}
+          <div className="space-y-2">
+            <Label htmlFor="current-password" className="text-sm font-medium">
+              Current password
+            </Label>
+            <Input
+              id="current-password"
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              className={FIELD_CLASS}
+            />
+          </div>
           <div className="space-y-2">
             <Label htmlFor="new-password" className="text-sm font-medium">
               New password

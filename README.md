@@ -18,9 +18,9 @@ Noema is a single product with everything behind one fast, pre-rendered frontend
 - **Artifacts** — AI-generated documents, code, and images, refinable in place
 - **Graph** — a living knowledge graph with AI-suggested connections
 - **Team** — workspaces, roles (owner/admin/member), email invites, activity feed
-- **Sign-in** — email + password, or **Continue with Google** (Supabase Auth, OAuth 2.0 + PKCE — see [supabase/SETUP.md](./supabase/SETUP.md))
+- **Sign-in** — email + password with a full email-based password reset flow (single-use links, 1-hour expiry)
 - **Search** — AI query expansion over the whole workspace, command palette (Ctrl/Cmd+K)
-- **Settings** — themes, AI memory and access modes, notifications, credential vault (view/download your exact login — Noema has no reset flow by design)
+- **Settings** — themes, AI memory and access modes, notifications, password change
 
 ## Architecture
 
@@ -41,8 +41,8 @@ Users ─▶│ Netlify         │   API   │ Render                       │
 
 - **Frontend — Netlify**: the product is a hash-routed SPA (everything behind `/`), pre-rendered by `npm run build:web` into `out/`. No server needed, no plugin roulette.
 - **Backend — Render**: the full Next.js app (`npm run build:api` / `npm run start:api`) serves the REST API and SSE streams, plus an independent socket.io chat service for realtime.
-- **Database — Supabase**: Postgres via Prisma (`supabase/schema.sql` provisions all 35 tables), Storage for file uploads, and Supabase Auth powering **Continue with Google** (the `@supabase/ssr` client helpers + a server-verified session bridge in `/api/auth/google`).
-- **First-time Supabase setup (tables + Google sign-in + SMTP email delivery): [supabase/SETUP.md](./supabase/SETUP.md).**
+- **Database — Supabase**: Postgres via Prisma (`supabase/schema.sql` provisions all 35 tables) and Storage for file uploads. The official `@supabase/ssr` client helpers stay wired in `src/utils/supabase/` for the optional Supabase Auth adoption (e.g. re-enabling "Continue with Google" later).
+- **First-time Supabase setup (tables + SMTP email delivery): [supabase/SETUP.md](./supabase/SETUP.md).**
 
 **Deployment walkthrough with every click and value: [DEPLOY.md](./DEPLOY.md).**
 
@@ -89,7 +89,7 @@ cd mini-services/chat-service && bun install && bun run dev   # realtime chats (
 │   └── schema.sqlite.prisma  # local-dev SQLite mirror
 ├── supabase/
 │   ├── schema.sql            # first-time database provisioning (35 tables)
-│   └── SETUP.md              # tables + Google sign-in + email delivery walkthrough
+│   └── SETUP.md              # tables + email delivery walkthrough
 ├── mini-services/chat-service/  # realtime chat service (deployed via render.yaml)
 ├── netlify.toml              # frontend deploy config
 ├── render.yaml               # backend blueprint (API + chat, one click)
@@ -98,7 +98,7 @@ cd mini-services/chat-service && bun install && bun run dev   # realtime chats (
 
 ## Environment variables
 
-See [.env.example](./.env.example) — every variable documented, with the ones that matter in production: `DATABASE_URL` (Supabase pooler), `VAULT_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ALLOWED_ORIGIN`, `NEXT_PUBLIC_API_URL`, and optionally `OPENAI_API_KEY` (any OpenAI-compatible provider unlocks full AI).
+See [.env.example](./.env.example) — every variable documented, with the ones that matter in production: `DATABASE_URL` (Supabase pooler), `SUPABASE_SERVICE_ROLE_KEY`, `ALLOWED_ORIGIN`, `NEXT_PUBLIC_API_URL`, `SMTP_*` (password reset + invite emails), and optionally `OPENAI_API_KEY` (any OpenAI-compatible provider unlocks full AI).
 
 ## License
 

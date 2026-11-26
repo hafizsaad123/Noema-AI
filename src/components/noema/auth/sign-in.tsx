@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { AuthFrame, PasswordInput } from './frame'
-import { GoogleButton, AuthDivider } from './google'
 import { useRouter } from '@/app/router'
 import { useSessionStore } from '@/app/session-store'
 import { Loader2 } from 'lucide-react'
@@ -68,8 +67,6 @@ export function SignInView() {
       }
     >
       <div className="space-y-5">
-        <GoogleButton />
-        <AuthDivider label="or sign in with email" />
         <form onSubmit={submit} className="space-y-5" noValidate>
           {error && (
             <div
@@ -94,9 +91,17 @@ export function SignInView() {
             />
           </div>
           <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium">
-              Password
-            </label>
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="password" className="text-sm font-medium">
+                Password
+              </label>
+              <a
+                href="#/forgot-password"
+                className="noema-link text-xs font-medium text-brand-text"
+              >
+                Forgot password?
+              </a>
+            </div>
             <PasswordInput
               id="password"
               value={password}
@@ -104,11 +109,6 @@ export function SignInView() {
               autoComplete="current-password"
               placeholder="Your password"
             />
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Noema AI has no password reset facility — your password is in the{' '}
-              <span className="font-medium text-foreground">noema-account.txt</span> file you saved
-              when you signed up (also available in Settings → Profile).
-            </p>
           </div>
           <button
             type="submit"

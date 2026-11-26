@@ -62,14 +62,13 @@ git push -u origin main
    | Variable | Value |
    |---|---|
    | `DATABASE_URL` | the Step 1 connection string (ending in `?pgbouncer=true&connection_limit=1`) |
-   | `VAULT_KEY` | any 64-character hex string — generate one with `openssl rand -hex 32` (or any 64 hex chars). **Save it** — it encrypts stored passwords; rotating it makes old ones unreadable |
    | `SUPABASE_SERVICE_ROLE_KEY` | the Step 1 service role key (enables Supabase Storage uploads) |
    | `ALLOWED_ORIGIN` | leave **empty for now** — you will set it to your Netlify URL in Step 3 (empty defaults to `*`, which works for testing) |
    | `NEXT_PUBLIC_API_URL` | leave **empty for now** — your Render API URL, e.g. `https://noema-ai-api.onrender.com` (used for links inside emails) |
    | `CHAT_SERVICE_URL` | `https://noema-ai-chat.onrender.com` (your chat service URL; exact name shown during setup) |
    | `CHAT_SERVICE_TOKEN` | any random string (e.g. `openssl rand -hex 16`). Use the SAME value on the chat service below |
    | `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL` | optional now — see Step 4 |
-   | `SMTP_*` / `EMAIL_FROM` | optional now — see Step 5 |
+   | `SMTP_*` / `EMAIL_FROM` | recommended now — password reset + team invite emails (see Step 5; without it the API answers a clear "email not configured" error) |
 
    **noema-ai-chat**
 
@@ -133,9 +132,9 @@ Any OpenAI-compatible provider works. Save → the service redeploys → ask Noe
 
 ---
 
-## Step 5 — Transactional email (optional)
+## Step 5 — Transactional email (recommended)
 
-Team invites and OTP codes send by email. On Render → `noema-ai-api` → Environment, set `SMTP_HOST`, `SMTP_PORT` (465), `SMTP_USER`, `SMTP_PASSWORD` (for Gmail: an app password), and `EMAIL_FROM` (e.g. `Noema AI <you@gmail.com>`). Without SMTP configured, flows that need email explain that email isn't set up.
+Password reset links and team invites send by email. On Render → `noema-ai-api` → Environment, set `SMTP_HOST`, `SMTP_PORT` (465), `SMTP_USER`, `SMTP_PASSWORD` (for Gmail: an app password), and `EMAIL_FROM` (e.g. `Noema AI <you@gmail.com>`). Without SMTP configured, "Forgot password?" and invite flows answer a clear "email is not configured" error instead of silently failing. Full walkthrough (including the optional custom SMTP for Supabase's own auth emails): [supabase/SETUP.md](./supabase/SETUP.md).
 
 ---
 
@@ -145,6 +144,7 @@ After deploying, run through this once:
 
 - [ ] Netlify URL loads the Noema AI marketing site
 - [ ] Sign up works and you land in the workspace
+- [ ] "Forgot password?" on the sign-in page sends a reset email, and the link from that email sets a new password and signs you in
 - [ ] Create a task; create a note in Knowledge (summary appears after a few seconds when AI is enabled)
 - [ ] Ask Noema AI a question — the answer streams in
 - [ ] Chats: create a channel, send a message, the connection badge shows "Realtime connected" (with the chat service deployed + `NEXT_PUBLIC_REALTIME_URL` set)

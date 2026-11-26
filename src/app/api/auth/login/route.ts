@@ -1,6 +1,5 @@
 import { db } from '@/lib/db'
 import { createSession, verifyPassword } from '@/lib/noema/auth'
-import { encryptPassword } from '@/lib/noema/vault'
 import { handle, fail, ok, readJSON, rateLimit, clientKey } from '@/lib/noema/api'
 
 export async function POST(req: Request) {
@@ -15,15 +14,6 @@ export async function POST(req: Request) {
     const user = await db.user.findUnique({ where: { email: normalized } })
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return fail('Incorrect email or password.', 401)
-    }
-
-    // Backfill the vault for accounts created before the vault existed
-    // (or whose key was rotated) — we hold the plaintext right now anyway.
-    if (!user.passwordVault) {
-      await db.user.update({
-        where: { id: user.id },
-        data: { passwordVault: encryptPassword(password) },
-      })
     }
 
     const token = await createSession(user.id)

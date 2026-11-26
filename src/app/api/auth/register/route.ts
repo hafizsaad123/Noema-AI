@@ -1,6 +1,5 @@
 import { db } from '@/lib/db'
 import { hashPassword, createSession } from '@/lib/noema/auth'
-import { encryptPassword } from '@/lib/noema/vault'
 import { handle, fail, ok, readJSON, rateLimit, clientKey } from '@/lib/noema/api'
 
 interface Body {
@@ -12,10 +11,9 @@ interface Body {
 /**
  * Create an account and start a session immediately.
  *
- * Noema has no email verification and no password reset — by design. The
- * password is stored twice: as a login hash and as an encrypted vault copy
- * (see src/lib/noema/vault.ts) so the user can always view/download their
- * exact credentials from Settings.
+ * Accounts activate on creation (no email-verification gate) and a lost
+ * password can be recovered any time through the email reset flow
+ * (/api/auth/forgot-password + /api/auth/reset-password).
  */
 export async function POST(req: Request) {
   return handle(async () => {
@@ -43,7 +41,6 @@ export async function POST(req: Request) {
         email,
         name,
         passwordHash: hashPassword(password),
-        passwordVault: encryptPassword(password),
         avatarColor: pickColor(email),
         emailVerifiedAt: new Date(),
       },

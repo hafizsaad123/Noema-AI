@@ -27,7 +27,8 @@ import { TermsPage } from '@/components/noema/marketing/terms'
 import { SignInView } from '@/components/noema/auth/sign-in'
 import { SignUpView } from '@/components/noema/auth/sign-up'
 import { AcceptInviteView } from '@/components/noema/auth/accept-invite'
-import { GoogleAuthCallback } from '@/components/noema/auth/google'
+import { ForgotPasswordView } from '@/components/noema/auth/forgot-password'
+import { ResetPasswordView } from '@/components/noema/auth/reset-password'
 
 // App views
 import { AppShell } from '@/components/noema/app/shell'
@@ -220,6 +221,8 @@ function Router() {
 
   if (path === '/sign-in') return <SignInView />
   if (path === '/sign-up') return <SignUpView />
+  if (path === '/forgot-password') return <ForgotPasswordView />
+  if (path === '/reset-password') return <ResetPasswordView />
   if (path.startsWith('/invite/')) return <AcceptInviteView />
   if (path.startsWith('/f/')) return <FormSubmitView />
 
@@ -240,7 +243,6 @@ export default function Page() {
       <QueryClientProvider client={queryClient}>
         <RouterProvider>
           <Router />
-          <GoogleAuthCallback />
           <Toaster />
         </RouterProvider>
       </QueryClientProvider>

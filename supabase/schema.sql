@@ -12,7 +12,6 @@ CREATE TABLE IF NOT EXISTS "User" (
     "email" TEXT NOT NULL,
     "name" TEXT,
     "passwordHash" TEXT NOT NULL,
-    "passwordVault" TEXT,
     "avatarColor" TEXT NOT NULL DEFAULT '#285DF5',
     "onboarded" BOOLEAN NOT NULL DEFAULT false,
     "useCase" TEXT,
@@ -1028,3 +1027,13 @@ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Migration: retire the password vault.
+--
+-- The email password-reset flow (/api/auth/forgot-password + /api/auth/reset-
+-- password) replaced the old "store a recoverable copy of the password"
+-- design, so the vault column is no longer used. Idempotent: drops it only
+-- if it still exists (fresh databases never create it).
+-- ---------------------------------------------------------------------------
+ALTER TABLE "User" DROP COLUMN IF EXISTS "passwordVault";
