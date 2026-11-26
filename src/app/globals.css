@@ -1,0 +1,2012 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-text: var(--brand-text);
+  --color-ink: var(--ink);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+}
+
+/* --------------------------------------------------------------------------
+   NOEMA design system v4 — "Ink & Gold"
+   A precise, premium evolution. Warm porcelain canvas, deep ink typography,
+   hairline structure and one confident gold accent used like a marker:
+   sparingly, deliberately, always meaningful. Surfaces are quiet white with
+   layered ambient shadows; chrome is glass; motion is spring physics.
+
+   Brand   #FFD23F  · signature gold (the mark, active states, key gestures)
+   Deep    #B8860B  · burnished gold for text/links on light surfaces
+   Ink     #17140E  · near-black warm ink (primary buttons, headings)
+   Canvas  #F7F6F2  · warm porcelain (page background)
+   Surface #FFFFFF  · cards and panels, hairline #E8E4D9 borders
+   Dark    #14120D  · rich warm charcoal (dark sections, dark chrome)
+   Type: Inter everywhere (UI + display + wordmark), Geist Mono only for code
+   -------------------------------------------------------------------------- */
+:root {
+  --radius: 0.75rem;
+  --brand: #ffd23f;
+  --brand-deep: #b8860b;
+  --brand-soft: #fff3c4;
+  --brand-ink: #241c00;
+  --brand-text: #8a6a00;
+  --ink: #17140e;
+  --brand-gradient: linear-gradient(120deg, #ffe27a 0%, #ffd23f 45%, #eeb416 100%);
+
+  /* Canvas & floating panels — warm porcelain over quiet white */
+  --background: #f7f6f2;
+  --foreground: #1b1913;
+  --card: #ffffff;
+  --card-foreground: #1b1913;
+  --popover: #ffffff;
+  --popover-foreground: #1b1913;
+  --primary: #17140e;
+  --primary-foreground: #fff9e8;
+  --secondary: #f1efe9;
+  --secondary-foreground: #1b1913;
+  --muted: #f1efe9;
+  --muted-foreground: #77715f;
+  --accent: #f4f1e9;
+  --accent-foreground: #1b1913;
+  --destructive: #d92d20;
+  --success: #0e7a4b;
+  --warning: #b54708;
+  --border: #e8e4d9;
+  --input: #d9d3c2;
+  --ring: #b8860b;
+  --chart-1: #ffd23f;
+  --chart-2: #17140e;
+  --chart-3: #b8860b;
+  --chart-4: #0e7a4b;
+  --chart-5: #c2410c;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1b1913;
+  --sidebar-primary: #17140e;
+  --sidebar-primary-foreground: #fff9e8;
+  --sidebar-accent: #f4f1e9;
+  --sidebar-accent-foreground: #1b1913;
+  --sidebar-border: #e8e4d9;
+  --sidebar-ring: #b8860b;
+
+  /* Elevation — layered warm ambient shadows, never cold gray */
+  --shadow-soft: 0 1px 2px rgba(30, 24, 4, 0.04), 0 2px 8px -3px rgba(30, 24, 4, 0.05);
+  --shadow-panel: 0 1px 2px rgba(30, 24, 4, 0.04), 0 6px 20px -8px rgba(30, 24, 4, 0.09);
+  --shadow-lift: 0 1px 2px rgba(30, 24, 4, 0.05), 0 12px 32px -12px rgba(30, 24, 4, 0.16);
+  --shadow-pop: 0 2px 8px rgba(30, 24, 4, 0.07), 0 24px 56px -20px rgba(30, 24, 4, 0.24);
+}
+
+/* --------------------------------------------------------------------------
+   Dark scope — used by dark marketing sections & dark surfaces.
+   Any subtree with .noema-dark flips every token: components written against
+   bg-background / text-muted-foreground / border-border invert automatically.
+   -------------------------------------------------------------------------- */
+.noema-dark {
+  --brand-text: #ffd23f;
+  --background: #14120d;
+  --foreground: #f5f2e9;
+  --card: #1d1a13;
+  --card-foreground: #f5f2e9;
+  --popover: #1d1a13;
+  --popover-foreground: #f5f2e9;
+  --primary: #ffd23f;
+  --primary-foreground: #241c00;
+  --secondary: #232017;
+  --secondary-foreground: #f5f2e9;
+  --muted: #232017;
+  --muted-foreground: #a49d89;
+  --accent: #292519;
+  --accent-foreground: #f5f2e9;
+  --border: #2c2820;
+  --input: #453f2e;
+  --ring: #ffd23f;
+
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 8px -3px rgba(0, 0, 0, 0.5);
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px -12px rgba(0, 0, 0, 0.65);
+  --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.5), 0 24px 56px -18px rgba(0, 0, 0, 0.75);
+}
+
+/* System dark mode is disabled in the app; kept for completeness only. */
+.dark {
+  --brand: #ffd23f;
+  --brand-deep: #d9a400;
+  --brand-soft: #3a3116;
+  --brand-ink: #f5f2e9;
+  --ink: #f5f2e9;
+
+  --background: #14120d;
+  --foreground: #f5f2e9;
+  --card: #1d1a13;
+  --card-foreground: #f5f2e9;
+  --popover: #1d1a13;
+  --popover-foreground: #f5f2e9;
+  --primary: #ffd23f;
+  --primary-foreground: #241c00;
+  --secondary: #232017;
+  --secondary-foreground: #f5f2e9;
+  --muted: #232017;
+  --muted-foreground: #a49d89;
+  --accent: #292519;
+  --accent-foreground: #f5f2e9;
+  --destructive: #f97066;
+  --success: #47cd89;
+  --warning: #fdb022;
+  --border: #2c2820;
+  --input: #453f2e;
+  --ring: #ffd23f;
+  --chart-1: #ffd23f;
+  --chart-2: #f5f2e9;
+  --chart-3: #b8860b;
+  --chart-4: #47cd89;
+  --chart-5: #fdba74;
+  --sidebar: #1d1a13;
+  --sidebar-foreground: #f5f2e9;
+  --sidebar-primary: #ffd23f;
+  --sidebar-primary-foreground: #241c00;
+  --sidebar-accent: #292519;
+  --sidebar-accent-foreground: #f5f2e9;
+  --sidebar-border: #2c2820;
+  --sidebar-ring: #ffd23f;
+}
+
+@layer base {
+  html {
+    /* Positioned root so scroll-linked motion (useScroll targets) measures
+       offsets against a non-static container, per framer-motion's contract. */
+    position: relative;
+    scroll-behavior: smooth;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-optical-sizing: auto;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+    letter-spacing: -0.006em;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-ink);
+  }
+  /* Smoother default motion — every interactive surface responds in kind */
+  button, a, input, textarea, select {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  /* Elegant focus */
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--brand-deep) 65%, transparent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   NOEMA utilities
+   -------------------------------------------------------------------------- */
+
+/* Fine grid motif for hero/section backgrounds */
+.noema-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.noema-grid-fade {
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 78%);
+}
+
+/* Dot motif — used on dark sections */
+.noema-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Subtle paper grain overlay — gives flat surfaces a tactile, printed feel */
+.noema-grain {
+  position: relative;
+}
+.noema-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>");
+}
+.noema-dark.noema-grain::after,
+.dark .noema-grain::after {
+  mix-blend-mode: screen;
+  opacity: 0.04;
+}
+
+/* Small technical label — Inter, tracked-out caps */
+.noema-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Brand gradient text */
+.noema-gradient-text {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Layered card elevation */
+.noema-shadow-soft { box-shadow: var(--shadow-soft); }
+.noema-shadow-panel { box-shadow: var(--shadow-panel); }
+.noema-shadow-lift { box-shadow: var(--shadow-lift); }
+.noema-shadow-pop { box-shadow: var(--shadow-pop); }
+
+/* Display type — hero & page titles. Inter, tight, confident. */
+.noema-display {
+  font-weight: 640;
+  letter-spacing: -0.038em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.noema-display-sm {
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+/* Tabular figures for metrics, counters and timestamps */
+.noema-count {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ------------------------------------------------------------------
+   v4 surface primitives — porcelain canvas & quiet white panels
+   ------------------------------------------------------------------ */
+
+/* A primary floating panel (sidebar, main column, chat surface) */
+.noema-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-panel);
+}
+
+/* Frosted glass — topbars, floating chrome, command surfaces */
+.noema-glass {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-color: color-mix(in srgb, var(--border) 85%, transparent);
+}
+
+/* A quieter inset surface used inside panels */
+.noema-inset {
+  background: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 0.75rem;
+}
+
+/* Interactive card — quiet at rest, alive on hover: lift, gold hairline,
+   and a soft interior light that follows the pointer via --mx/--my. */
+.noema-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 300ms ease;
+}
+.noema-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 350ms ease;
+  background: radial-gradient(
+    22rem 14rem at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--brand) 9%, transparent),
+    transparent 68%
+  );
+}
+.noema-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand-deep) 34%, var(--border));
+  box-shadow: var(--shadow-lift);
+}
+.noema-card:hover::before { opacity: 1; }
+.noema-dark .noema-card,
+.noema-card-dark {
+  background: var(--card);
+  border-color: var(--border);
+}
+.noema-dark .noema-card:hover,
+.noema-card-dark:hover {
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--border));
+}
+
+/* Segmented control — warm track, white active pill */
+.noema-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: 999px;
+}
+.noema-seg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: color 140ms, background-color 140ms, box-shadow 140ms;
+  cursor: pointer;
+}
+.noema-seg-item:hover { color: var(--foreground); }
+.noema-seg-item[data-active="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(30, 24, 4, 0.1), 0 2px 6px -2px rgba(30, 24, 4, 0.08);
+}
+
+/* Modern pill chip — tags, meta, statuses */
+.noema-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 1.55rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  font-size: 0.72rem;
+  font-weight: 550;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.noema-chip[data-tone="brand"] {
+  color: var(--brand-text);
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+  border-color: color-mix(in srgb, var(--brand-deep) 28%, transparent);
+}
+.noema-dark .noema-chip[data-tone="brand"] { color: var(--brand); }
+.noema-chip[data-tone="success"] { color: var(--success); border-color: color-mix(in srgb, var(--success) 28%, transparent); }
+.noema-chip[data-tone="warning"] { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 28%, transparent); }
+.noema-chip[data-tone="danger"] { color: var(--destructive); border-color: color-mix(in srgb, var(--destructive) 26%, transparent); }
+
+/* Status dot — 7px, brand or semantic */
+.noema-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+.noema-dot[data-tone="success"] { background: var(--success); }
+.noema-dot[data-tone="warning"] { background: var(--warning); }
+.noema-dot[data-tone="muted"] { background: var(--input); }
+.noema-dot[data-pulse="true"] { animation: noema-pulse 1.8s ease-in-out infinite; }
+
+/* Soft brand glow used behind heroes, marks and active states */
+.noema-glow {
+  position: relative;
+}
+.noema-glow::before {
+  content: "";
+  position: absolute;
+  inset: -34%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 42%, transparent), transparent 72%);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: -1;
+}
+.noema-glow-sm::before { inset: -22%; opacity: 0.38; }
+
+/* Ambient mesh for hero sections — gold light over porcelain */
+.noema-mesh {
+  background:
+    radial-gradient(46rem 32rem at 18% -12%, color-mix(in srgb, var(--brand) 13%, transparent), transparent 62%),
+    radial-gradient(38rem 26rem at 86% 0%, color-mix(in srgb, var(--brand-deep) 6%, transparent), transparent 58%);
+}
+
+/* Gradient hairline border on top of a card */
+.noema-topline {
+  position: relative;
+}
+.noema-topline::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 4%, color-mix(in srgb, var(--brand) 50%, transparent) 50%, transparent 96%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Custom scrollbars for long lists */
+.noema-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.noema-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--foreground) 15%, transparent);
+  border-radius: 8px;
+}
+.noema-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--foreground) 28%, transparent);
+}
+.noema-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.noema-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 15%, transparent) transparent;
+}
+
+/* ------------------------------------------------------------------
+   v4 buttons — sleek, tactile, modern. A whisper of inner light,
+   springy press states, and gold reserved for the moments that matter.
+   ------------------------------------------------------------------ */
+.btn-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #ffe387 0%, #ffd23f 58%, #f7c424 100%);
+  color: #241c00;
+  border: 1px solid #e0a90a;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1px 2px rgba(30, 24, 4, 0.18),
+    0 4px 12px -4px rgba(176, 132, 4, 0.45);
+  transition:
+    transform 160ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 160ms cubic-bezier(0.32, 0.72, 0, 1),
+    filter 160ms ease;
+}
+.btn-3d:hover {
+  transform: translateY(-1px);
+  filter: saturate(1.05) brightness(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 4px rgba(30, 24, 4, 0.16),
+    0 8px 20px -6px rgba(176, 132, 4, 0.55);
+}
+.btn-3d:active {
+  transform: translateY(0) scale(0.98);
+  filter: saturate(1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 2px rgba(30, 24, 4, 0.2);
+}
+.btn-3d:focus-visible {
+  outline: 2px solid #241c00;
+  outline-offset: 3px;
+}
+.btn-3d:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Ink button — the modern primary: deep ink with a gold-lit hover */
+.btn-3d-ink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #2b2618 0%, #17140e 62%, #100e09 100%);
+  color: #fff9e8;
+  border: 1px solid #0c0a06;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 1px 2px rgba(30, 24, 4, 0.24),
+    0 6px 16px -6px rgba(23, 20, 14, 0.5);
+  transition:
+    transform 160ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 160ms cubic-bezier(0.32, 0.72, 0, 1),
+    filter 160ms ease;
+}
+.btn-3d-ink:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 4px rgba(30, 24, 4, 0.22),
+    0 10px 24px -6px rgba(23, 20, 14, 0.6);
+}
+.btn-3d-ink:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 2px rgba(30, 24, 4, 0.24);
+}
+.btn-3d-ink:focus-visible {
+  outline: 2px solid #ffd23f;
+  outline-offset: 3px;
+}
+
+/* Cream button — bright glassy secondary for dark sections */
+.btn-3d-cream {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #fffefb 0%, #f8f6f0 70%, #efece2 100%);
+  color: #17140e;
+  border: 1px solid #d9d3c2;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 160ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 160ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.btn-3d-cream:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 4px rgba(0, 0, 0, 0.32),
+    0 12px 26px -8px rgba(0, 0, 0, 0.55);
+}
+.btn-3d-cream:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.btn-3d-cream:focus-visible {
+  outline: 2px solid #ffd23f;
+  outline-offset: 3px;
+}
+
+/* Outlined button — quiet secondary with a physical edge */
+.btn-3d-outline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--input);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 2px rgba(30, 24, 4, 0.1);
+  transition:
+    transform 160ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 160ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.btn-3d-outline:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--brand-deep) 46%, var(--input));
+  background: color-mix(in srgb, var(--brand) 5%, var(--card));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 4px rgba(30, 24, 4, 0.09),
+    0 6px 14px -6px rgba(30, 24, 4, 0.16);
+}
+.btn-3d-outline:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 2px rgba(30, 24, 4, 0.1);
+}
+.btn-3d-outline:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand-deep) 70%, transparent);
+  outline-offset: 3px;
+}
+.noema-dark .btn-3d-outline {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* ------------------------------------------------------------------
+   Bento cards — the grid module of the marketing site
+   ------------------------------------------------------------------ */
+.bento-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 380ms ease;
+}
+.bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  pointer-events: none;
+}
+.bento-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--brand-deep) 36%, var(--border));
+}
+.noema-dark .bento-card,
+.bento-card-dark {
+  background: var(--card);
+  border-color: var(--border);
+}
+.noema-dark .bento-card:hover,
+.bento-card-dark:hover {
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+}
+
+/* ------------------------------------------------------------------
+   Marker highlight — the brand gesture. A gold stroke behind key words,
+   drawn as an animation on load / in view.
+   ------------------------------------------------------------------ */
+.noema-mark {
+  background-image: linear-gradient(100deg, rgba(255, 210, 63, 0) 0.4%, #ffd23f 3%, #f7c424 97%, rgba(247, 196, 36, 0) 99.6%);
+  background-repeat: no-repeat;
+  background-position: 0 82%;
+  background-size: 100% 42%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.08em;
+}
+.noema-mark-animate {
+  animation: noema-mark-sweep 900ms cubic-bezier(0.32, 0.72, 0, 1) 300ms both;
+}
+@keyframes noema-mark-sweep {
+  from { background-size: 0% 42%; }
+  to { background-size: 100% 42%; }
+}
+
+/* ------------------------------------------------------------------
+   Marquee — infinite capability / file-type ticker
+   ------------------------------------------------------------------ */
+.noema-marquee {
+  display: flex;
+  width: max-content;
+  animation: noema-marquee 38s linear infinite;
+}
+.noema-marquee[data-speed="fast"] { animation-duration: 24s; }
+.noema-marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+@keyframes noema-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ------------------------------------------------------------------
+   Micro-interaction helpers
+   ------------------------------------------------------------------ */
+
+/* Animated underline that draws in from the left */
+.noema-link {
+  position: relative;
+  text-decoration: none;
+}
+.noema-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.noema-link:hover::after,
+.noema-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Tactile press for any clickable chip / icon button */
+.noema-press {
+  transition: transform 140ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.noema-press:active {
+  transform: scale(0.96);
+}
+
+/* Card that lifts on hover */
+.noema-lift {
+  transition:
+    transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 300ms ease;
+}
+.noema-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Subtle pulse for processing signals */
+@keyframes noema-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.noema-pulse {
+  animation: noema-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes noema-flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.noema-flow {
+  stroke-dasharray: 4 8;
+  animation: noema-flow 1.4s linear infinite;
+}
+
+/* Gentle entrance for composer panels and menus */
+@keyframes noema-rise {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.noema-rise {
+  animation: noema-rise 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* View transition — content areas swap with a soft rise + fade */
+@keyframes noema-view-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.noema-view-in {
+  animation: noema-view-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* Ambient slow float for decorative marks */
+@keyframes noema-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.noema-float {
+  animation: noema-float 5s ease-in-out infinite;
+}
+.noema-float-slow {
+  animation: noema-float 7.5s ease-in-out infinite;
+}
+
+/* Slow rotation for badges & decorative rings */
+@keyframes noema-spin {
+  to { transform: rotate(360deg); }
+}
+.noema-spin-slow {
+  animation: noema-spin 22s linear infinite;
+}
+
+/* Shimmering gradient sweep for the AI thinking state */
+@keyframes noema-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.noema-shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--muted-foreground) 20%,
+    color-mix(in srgb, var(--brand-deep) 85%, white) 42%,
+    var(--muted-foreground) 64%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: noema-shimmer 2.2s linear infinite;
+}
+
+/* Ambient aurora sweep — a slow band of gold light across a section */
+@keyframes noema-aurora {
+  0% { transform: translateX(-120%) skewX(-12deg); }
+  100% { transform: translateX(240%) skewX(-12deg); }
+}
+.noema-aurora {
+  animation: noema-aurora 9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noema-pulse,
+  .noema-flow,
+  .noema-rise,
+  .noema-float,
+  .noema-float-slow,
+  .noema-spin-slow,
+  .noema-shimmer,
+  .noema-marquee,
+  .noema-mark-animate,
+  .noema-aurora,
+  .noema-view-in,
+  .noema-sheen,
+  .noema-ring-live,
+  .noema-pop,
+  .noema-skeleton::after,
+  .noema-caret,
+  .noema-breathe,
+  .noema-stat-bump {
+    animation: none;
+  }
+  .noema-sheen::after,
+  .noema-sheen > .noema-sheen-band {
+    display: none;
+  }
+  .noema-tilt,
+  .noema-ripple:active::after {
+    transition: none;
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Prose for markdown answers and documents */
+.noema-prose {
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  word-break: break-word;
+}
+.noema-prose h1 { font-size: 1.5rem; font-weight: 680; margin: 1.4rem 0 0.7rem; line-height: 1.25; letter-spacing: -0.02em; }
+.noema-prose h2 { font-size: 1.25rem; font-weight: 650; margin: 1.3rem 0 0.6rem; line-height: 1.3; letter-spacing: -0.015em; }
+.noema-prose h3 { font-size: 1.05rem; font-weight: 620; margin: 1.1rem 0 0.5rem; }
+.noema-prose h4 { font-size: 0.95rem; font-weight: 600; margin: 1rem 0 0.4rem; }
+.noema-prose p { margin: 0.65rem 0; }
+.noema-prose ul, .noema-prose ol { margin: 0.65rem 0; padding-left: 1.4rem; }
+.noema-prose ul { list-style: disc; }
+.noema-prose ol { list-style: decimal; }
+.noema-prose li { margin: 0.3rem 0; }
+.noema-prose li::marker { color: var(--muted-foreground); }
+.noema-prose a { color: color-mix(in srgb, var(--brand-deep) 78%, var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
+.noema-prose blockquote { border-left: 3px solid var(--border); padding-left: 1rem; color: var(--muted-foreground); margin: 0.9rem 0; }
+.noema-prose code { font-family: var(--font-geist-mono), monospace; font-size: 0.85em; background: var(--muted); padding: 0.15em 0.4em; border-radius: 6px; }
+.noema-prose pre { background: var(--muted); padding: 0.9rem 1rem; border-radius: 12px; overflow-x: auto; margin: 0.9rem 0; }
+.noema-prose pre code { background: transparent; padding: 0; }
+.noema-prose hr { border-color: var(--border); margin: 1.4rem 0; }
+.noema-prose table { border-collapse: collapse; margin: 1rem 0; width: 100%; font-size: 0.875rem; }
+.noema-prose th, .noema-prose td { border: 1px solid var(--border); padding: 0.45rem 0.7rem; text-align: left; }
+.noema-prose th { background: var(--muted); font-weight: 600; }
+.noema-prose strong { font-weight: 640; }
+
+/* Keyboard hint chip — Inter, never mono (one typeface for all UI text) */
+.noema-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  font-family: var(--font-inter), var(--font-sans), sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+
+/* Knowledge graph — labels hidden by the collision pass (hover reveals) */
+.graph-label-off {
+  opacity: 0 !important;
+}
+.group:hover .graph-label-off {
+  opacity: 1 !important;
+}
+
+/* Citation chips inside answers — Inter tabular figures, crisp squares.
+   Gold-tinted like a marker tap on the source. */
+.noema-cite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  margin: 0 0.1rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  font-family: var(--font-inter), var(--font-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #241c00;
+  background: color-mix(in srgb, var(--brand) 76%, white);
+  border: 1px solid color-mix(in srgb, var(--brand-deep) 60%, transparent);
+  border-radius: 5px;
+  vertical-align: 1px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 140ms, border-color 140ms, transform 140ms;
+}
+.noema-cite:hover {
+  background: var(--brand);
+  transform: translateY(-1px);
+}
+
+/* ------------------------------------------------------------------
+   v5 PREMIUM LAYER — the "10x" polish system.
+   Adds: shimmer skeletons, ripple presses, sheen sweeps, live conic
+   rings on AI surfaces, spring pops, check-draw feedback, gold
+   selection, gradient hairlines, animated progress and typewriter
+   carets. Every class degrades gracefully and respects
+   prefers-reduced-motion (see the block at the end of this file).
+   ------------------------------------------------------------------ */
+
+/* Gold-tinted text selection — a quiet brand signature */
+::selection {
+  background: color-mix(in srgb, var(--brand) 42%, transparent);
+  color: var(--foreground);
+}
+.noema-dark ::selection,
+.dark ::selection {
+  background: color-mix(in srgb, var(--brand) 34%, transparent);
+  color: #fff9e8;
+}
+
+/* Shimmer skeleton — a warm light band sweeps across instead of
+   dumb opacity pulsing. Use on any loading block. */
+.noema-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--muted) 88%, transparent);
+}
+.noema-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--foreground) 6%, transparent) 42%,
+    color-mix(in srgb, var(--brand) 12%, transparent) 52%,
+    transparent
+  );
+  animation: noema-sweep 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes noema-sweep {
+  to { transform: translateX(100%); }
+}
+
+/* Ripple press — a soft light burst from the centre on click.
+   Layer onto primary buttons next to .noema-press. */
+.noema-ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.noema-ripple::after {
+  content: "";
+  position: absolute;
+  inset: 32%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+}
+.noema-ripple:active::after {
+  animation: noema-ripple 520ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes noema-ripple {
+  0% { opacity: 0.55; transform: scale(0); }
+  100% { opacity: 0; transform: scale(3.4); }
+}
+
+/* Sheen — a single diagonal band of light sweeps a card on hover.
+   One-shot per hover; combine with .noema-card / .bento-card. */
+.noema-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.noema-sheen > .noema-sheen-band,
+.noema-sheen::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: -45%;
+  width: 38%;
+  transform: translateX(-160%) rotate(16deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, #ffffff 34%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.noema-sheen:hover > .noema-sheen-band,
+.noema-sheen:hover::after {
+  transition: transform 900ms cubic-bezier(0.32, 0.72, 0, 1);
+  transform: translateX(420%) rotate(16deg);
+}
+
+/* Live conic ring — a slow orbit of gold light tracing an element's
+   border. Reserved for AI / "thinking" surfaces. */
+@property --noema-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.noema-ring-live {
+  position: relative;
+}
+.noema-ring-live::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--noema-angle),
+    transparent 0deg,
+    color-mix(in srgb, var(--brand) 90%, transparent) 42deg,
+    color-mix(in srgb, var(--brand-deep) 60%, transparent) 68deg,
+    transparent 112deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: noema-orbit 3.6s linear infinite;
+  pointer-events: none;
+}
+@keyframes noema-orbit {
+  to { --noema-angle: 360deg; }
+}
+
+/* Pop — springy entrance with a slight overshoot for menus,
+   toasts, badges and confirmation chips. */
+.noema-pop {
+  animation: noema-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes noema-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Check draw — an SVG checkmark that draws itself on success.
+   Apply to a <path> with stroke-dasharray 30. */
+.noema-draw {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: noema-draw 480ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+@keyframes noema-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Gradient hairline separator — fades at both ends */
+.noema-hr {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--border) 92%, transparent) 16%,
+    color-mix(in srgb, var(--border) 92%, transparent) 84%,
+    transparent
+  );
+}
+
+/* Horizontal edge fade for scrollers / carousels */
+.noema-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+}
+
+/* Field — shared input treatment with a gold focus glow that wraps
+   the border in light (replaces ad-hoc ring utilities). */
+.noema-field {
+  transition:
+    border-color 160ms ease,
+    box-shadow 200ms cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 160ms ease;
+}
+.noema-field:hover {
+  border-color: color-mix(in srgb, var(--brand-deep) 26%, var(--input));
+}
+.noema-field:focus,
+.noema-field:focus-within {
+  border-color: color-mix(in srgb, var(--brand-deep) 48%, var(--input));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 15%, transparent);
+  outline: none;
+}
+
+/* Progress — a slim gold bar that eases toward its target */
+.noema-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 90%, transparent);
+  overflow: hidden;
+}
+.noema-progress > .noema-progress-bar,
+.noema-progress > [role="progressbar"] {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand), var(--brand-deep));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--brand) 45%, transparent);
+  transition: width 620ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Typewriter caret — a thin gold bar blinking like a live cursor */
+.noema-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--brand-deep);
+  animation: noema-blink 1.1s steps(2, start) infinite;
+}
+@keyframes noema-blink {
+  50% { opacity: 0; }
+}
+
+/* Nav pill — the sliding active indicator for sidebar navigation.
+   The pill itself is rendered by framer-motion layoutId; this class
+   styles the resting state of items around it. */
+.noema-nav-item {
+  position: relative;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+.noema-nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--brand), var(--brand-deep));
+  transform: translateY(-50%);
+  transition: height 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.noema-nav-item[data-active="true"]::before {
+  height: 55%;
+}
+
+/* Tilt — 3D hover for hero cards; JS (Tilt component) drives the
+   rotation via --tx/--ty, this enables the plane. */
+.noema-tilt {
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg));
+  transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+.noema-tilt > * {
+  transform: translateZ(0);
+}
+
+/* Stat tile — number gains a soft gold underglow when its value
+   changes (data-bump is toggled briefly by JS). */
+.noema-stat-bump {
+  animation: noema-bump 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes noema-bump {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-3px); text-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 55%, transparent); }
+  100% { transform: translateY(0); text-shadow: none; }
+}
+
+/* Ambient breathing glow — for the AI orb and live badges */
+@keyframes noema-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 30%, transparent); }
+  50% { box-shadow: 0 0 22px 4px color-mix(in srgb, var(--brand) 22%, transparent); }
+}
+.noema-breathe {
+  animation: noema-breathe 3.2s ease-in-out infinite;
+}
+
+/* Scroll edge hints — a hairline gold shadow at the top of a
+   scrollable region when it has content above (data-scrolled). */
+.noema-scroll-edge {
+  position: relative;
+}
+.noema-scroll-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-deep) 22%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+.noema-scroll-edge[data-scrolled="true"]::after {
+  opacity: 1;
+}
+
+
+/* ==========================================================================
+   v6 — PRODUCTIVITY LAYER (ClickUp-grade)
+   Dense, fast, delightful: list rows, kanban surfaces, quick-add rows,
+   animated checks, view toolbars. Uses only existing Ink & Gold tokens.
+   ========================================================================== */
+
+/* Productive list row — dense, quiet, alive on hover. Wrap any list item. */
+.noema-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  background: transparent;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 180ms ease,
+    transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.noema-row:hover {
+  background: color-mix(in srgb, var(--card) 88%, var(--muted));
+  border-color: var(--border);
+  box-shadow: var(--shadow-soft);
+}
+.noema-row[data-selected="true"] {
+  background: color-mix(in srgb, var(--brand) 7%, var(--card));
+  border-color: color-mix(in srgb, var(--brand) 32%, transparent);
+}
+.noema-row[data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 22%;
+  height: 56%;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--brand), var(--brand-deep));
+}
+
+/* Kanban board */
+.noema-kanban {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  scroll-snap-type: x proximity;
+}
+.noema-kanban-col {
+  flex: 0 0 min(19rem, 82vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--muted) 42%, transparent);
+  padding: 0.75rem;
+  scroll-snap-align: start;
+  min-height: 14rem;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 200ms ease;
+}
+.noema-kanban-col[data-drop-active="true"] {
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  background: color-mix(in srgb, var(--brand) 6%, color-mix(in srgb, var(--muted) 42%, transparent));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 10%, transparent);
+}
+.noema-kanban-card {
+  border-radius: 0.875rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.75rem 0.875rem;
+  box-shadow: var(--shadow-soft);
+  cursor: grab;
+  transition:
+    border-color 150ms ease,
+    box-shadow 200ms ease,
+    transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.noema-kanban-card:hover {
+  border-color: color-mix(in srgb, var(--brand-deep) 30%, var(--border));
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+}
+.noema-kanban-card[data-dragging="true"] {
+  cursor: grabbing;
+  transform: rotate(1.5deg) scale(1.02);
+  box-shadow: var(--shadow-pop);
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  z-index: 10;
+}
+
+/* Animated circular check — stroke draws when checked */
+.noema-checkbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.375rem;
+  width: 1.375rem;
+  flex: none;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+  background: transparent;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.noema-checkbtn:hover {
+  border-color: var(--brand-deep);
+  transform: scale(1.08);
+}
+.noema-checkbtn[data-checked="true"] {
+  border-color: var(--success);
+  background: var(--success);
+}
+.noema-checkbtn[data-checked="true"]::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.75rem;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+  animation: noema-check-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes noema-check-pop {
+  0% { opacity: 0; transform: rotate(45deg) translate(-1px, -1px) scale(0.4); }
+  60% { opacity: 1; transform: rotate(45deg) translate(-1px, -1px) scale(1.15); }
+  100% { opacity: 1; transform: rotate(45deg) translate(-1px, -1px) scale(1); }
+}
+
+/* Quick-add row — an inline composer that looks like a quiet input until
+   focused, then blooms with a gold focus field. */
+.noema-quickadd {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.875rem;
+  border: 1px dashed var(--border);
+  background: color-mix(in srgb, var(--muted) 30%, transparent);
+  padding: 0.625rem 0.875rem;
+  color: var(--muted-foreground);
+  cursor: text;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 200ms ease;
+}
+.noema-quickadd:hover {
+  border-color: color-mix(in srgb, var(--brand-deep) 35%, var(--border));
+  color: var(--foreground);
+}
+.noema-quickadd[data-active="true"] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--brand-deep) 48%, var(--input));
+  background: var(--card);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 15%, transparent);
+}
+
+/* Sticky view toolbar — hairline bottom border, glass backdrop */
+.noema-viewbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 0.625rem 0;
+}
+
+/* Calendar grid */
+.noema-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.noema-cal-cell {
+  min-height: 6.5rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  transition: border-color 150ms ease, box-shadow 180ms ease;
+}
+.noema-cal-cell:hover {
+  border-color: color-mix(in srgb, var(--brand-deep) 28%, var(--border));
+  box-shadow: var(--shadow-soft);
+}
+.noema-cal-cell[data-today="true"] {
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  background: color-mix(in srgb, var(--brand) 4%, var(--card));
+}
+.noema-cal-cell[data-outside="true"] {
+  opacity: 0.45;
+}
+
+/* Command palette — gold selection tint inside cmdk */
+[cmdk-root] [cmdk-item][data-selected="true"] {
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+  color: var(--foreground);
+  box-shadow: inset 2px 0 0 0 var(--brand-deep);
+}
+
+/* Bulk-action bar — floats over list footers when rows are selected */
+.noema-bulkbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  background: var(--card);
+  box-shadow: var(--shadow-pop);
+  padding: 0.375rem 0.625rem 0.375rem 1rem;
+  animation: noema-rise 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Inline-editable title — looks like text, behaves like an input */
+.noema-inline-edit {
+  border-radius: 0.5rem;
+  padding: 0.125rem 0.375rem;
+  margin: -0.125rem -0.375rem;
+  outline: none;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+.noema-inline-edit:hover {
+  background: color-mix(in srgb, var(--muted) 65%, transparent);
+}
+.noema-inline-edit:focus {
+  background: var(--card);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 45%, transparent);
+}
+
+/* Sidebar section — ClickUp-style grouped nav with section labels */
+.noema-side-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.noema-side-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Keyboard hint pill — used in the command bar footer and menus */
+.noema-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.3125rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+/* ==========================================================================
+   v7 — CLICKUP-GRADE WORKSPACE SHELL + CREATIVE SUITE
+   Three-zone shell (icon rail + contextual sidebar + content), topbar
+   search pill with AI chip, inbox tabs, chat bubbles, whiteboard canvas,
+   form builder, artifact viewer. Everything uses Ink & Gold tokens so it
+   works in both the porcelain light and the .noema-dark app scope.
+   ========================================================================== */
+
+/* ---- Three-zone shell ---- */
+.noema-shell {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+}
+.noema-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 5rem;
+  flex: none;
+  gap: 0.125rem;
+  padding: 0.5rem 0.375rem;
+  background: color-mix(in srgb, var(--background) 72%, #000000);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.noema-rail::-webkit-scrollbar { display: none; }
+.noema-rail-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.25rem 0.375rem;
+  border-radius: 0.75rem;
+  color: var(--muted-foreground);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+.noema-rail-btn:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.noema-rail-btn[data-active="true"] {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--brand) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 26%, transparent);
+}
+.noema-rail-btn[data-active="true"] .noema-rail-icon {
+  color: var(--brand-deep);
+}
+.noema-dark .noema-rail-btn[data-active="true"] .noema-rail-icon {
+  color: var(--brand);
+}
+.noema-rail-icon { display: flex; }
+.noema-rail-label {
+  font-size: 0.5938rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.noema-rail-btn[data-badge="true"]::after {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  right: 0.55rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--brand);
+  border: 2px solid color-mix(in srgb, var(--background) 82%, #000000);
+}
+
+.noema-ctx-sidebar {
+  /* NOTE: no `display` here on purpose. The element uses Tailwind's
+     `hidden lg:flex`, and this unlayered rule would otherwise override
+     `hidden` below the lg breakpoint (squashing the mobile layout). */
+  flex-direction: column;
+  width: 17rem;
+  flex: none;
+  background: color-mix(in srgb, var(--card) 46%, var(--background));
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+}
+.noema-ctx-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 0.625rem 1rem;
+}
+.noema-shell-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.noema-shell-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ---- Topbar search pill (ClickUp style: search + AI Sidebar chip) ---- */
+.noema-searchpill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 160ms ease,
+    box-shadow 200ms ease,
+    background-color 160ms ease;
+}
+.noema-searchpill:hover {
+  border-color: color-mix(in srgb, var(--brand-deep) 34%, var(--border));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 10%, transparent);
+}
+.noema-searchpill-divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border);
+  margin: 0.125rem 0;
+}
+.noema-searchpill-aichip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-deep) 26%, transparent);
+  color: var(--brand-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+.noema-dark .noema-searchpill-aichip { color: var(--brand); }
+
+/* ---- Underline tabs (ClickUp inbox tabs) ---- */
+.noema-tabbar {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.noema-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--muted-foreground);
+  border-radius: 0.5rem 0.5rem 0 0;
+  transition: color 150ms ease, background-color 150ms ease;
+  white-space: nowrap;
+}
+.noema-tab:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.noema-tab[data-active="true"] { color: var(--foreground); }
+.noema-tab[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-deep));
+  animation: noema-view-in 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.noema-tab-count {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+  color: var(--brand-text);
+  font-variant-numeric: tabular-nums;
+}
+.noema-dark .noema-tab-count { color: var(--brand); }
+
+/* ---- Motivational empty state (ClickUp Inbox Zero) ---- */
+.noema-motivate {
+  position: relative;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+}
+.noema-motivate-mark {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.1em;
+  background-image: linear-gradient(100deg, rgba(255, 210, 63, 0) 0.4%, color-mix(in srgb, var(--brand) 62%, transparent) 3%, color-mix(in srgb, var(--brand) 52%, transparent) 97%, rgba(247, 196, 36, 0) 99.6%);
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 38%;
+}
+
+/* ---- Gradient-border AI input (the Brain-style composer card) ---- */
+.noema-heroline {
+  position: relative;
+  border-radius: 1.125rem;
+  background: var(--card);
+  box-shadow: var(--shadow-panel);
+}
+.noema-heroline::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--brand) 72%, transparent),
+    color-mix(in srgb, var(--brand-deep) 55%, transparent) 34%,
+    color-mix(in srgb, var(--warning) 42%, transparent) 68%,
+    color-mix(in srgb, var(--brand) 60%, transparent)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.noema-heroline:focus-within {
+  box-shadow:
+    var(--shadow-panel),
+    0 0 0 5px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+/* ---- Suggestion cards (Brain-style chips row) ---- */
+.noema-suggest {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  text-align: left;
+  transition:
+    transform 200ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 160ms ease,
+    box-shadow 200ms ease;
+}
+.noema-suggest:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--border));
+  box-shadow: var(--shadow-lift);
+}
+
+/* ---- Chat ---- */
+.noema-bubble {
+  max-width: min(42rem, 82%);
+  border-radius: 1.125rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow-soft);
+}
+.noema-bubble[data-mine="true"] {
+  border-color: color-mix(in srgb, var(--brand) 30%, transparent);
+  background: color-mix(in srgb, var(--brand) 10%, var(--card));
+}
+.noema-bubble-typing { display: inline-flex; gap: 4px; align-items: center; }
+.noema-bubble-typing span {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--muted-foreground);
+  animation: noema-typing 1.2s ease-in-out infinite;
+}
+.noema-bubble-typing span:nth-child(2) { animation-delay: 0.15s; }
+.noema-bubble-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes noema-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ---- Whiteboard canvas ---- */
+.noema-wb-canvas {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  touch-action: none;
+}
+.noema-dark .noema-wb-canvas {
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--foreground) 17%, transparent) 1px, transparent 1px);
+}
+.noema-wb-sticky {
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  box-shadow: 0 2px 10px -2px rgba(30, 24, 4, 0.28);
+  border: 1px solid rgba(30, 24, 4, 0.1);
+  outline: none;
+}
+.noema-wb-sticky[data-selected="true"] {
+  box-shadow:
+    0 0 0 2px var(--brand),
+    0 4px 16px -4px rgba(30, 24, 4, 0.4);
+}
+.noema-wb-shape {
+  border: 2px solid var(--foreground);
+  background: color-mix(in srgb, var(--card) 30%, transparent);
+  outline: none;
+}
+.noema-wb-shape[data-selected="true"] {
+  border-color: var(--brand-deep);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 60%, transparent);
+}
+.noema-dark .noema-wb-shape[data-selected="true"] { border-color: var(--brand); }
+.noema-wb-text {
+  color: var(--foreground);
+  font-weight: 620;
+  outline: none;
+  white-space: pre-wrap;
+}
+.noema-wb-text[data-selected="true"] {
+  text-shadow: 0 0 0 currentColor;
+  box-shadow: -2px 0 0 var(--brand), 2px 0 0 var(--brand);
+}
+.noema-wb-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--brand);
+  border: 1.5px solid #241c00;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Forms builder ---- */
+.noema-form-q {
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1rem;
+  transition: border-color 160ms ease, box-shadow 200ms ease;
+}
+.noema-form-q[data-active="true"] {
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 10%, transparent);
+}
+.noema-form-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.625rem;
+  border: 1px solid transparent;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.noema-form-opt:hover {
+  background: color-mix(in srgb, var(--muted) 60%, transparent);
+  border-color: var(--border);
+}
+
+/* ---- Artifacts ---- */
+.noema-artifact-preview {
+  border-radius: 0.875rem;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  overflow: hidden;
+}
+.noema-artifact-preview iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+}
+.noema-codeblock {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 70%, #000000 30%);
+  padding: 0.875rem 1rem;
+  overflow: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 2;
+}
+
+/* Reduced motion guards for v7 */
+@media (prefers-reduced-motion: reduce) {
+  .noema-bubble-typing span { animation: none; }
+  .noema-tab[data-active="true"]::after { animation: none; }
+}

@@ -1,0 +1,111 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+local-*
+.claude
+.z-ai-config
+*.log
+dev.log
+dev.out.log
+test
+prompt
+
+server.log
+# Skills directory
+/skills/
+# Uploaded source files (extracted into DB)
+/uploads/
+
+# Agent tool-output dumps (build junk, never ship)
+/tool-results/
+# User-uploaded attachments (screenshots etc.)
+/upload/
+
+# InfinityFree deployment package — build artifacts (source is tracked)
+/infinityfree/frontend/.next/
+/infinityfree/frontend/out/
+/infinityfree/frontend/next-env.d.ts
+/infinityfree/noema-ai-infinityfree.zip
+/infinityfree/frontend/bun.lock
+/infinityfree/htdocs/_next/
+/infinityfree/htdocs/app/
+/infinityfree/htdocs/login/
+/infinityfree/htdocs/register/
+/infinityfree/htdocs/view/
+/infinityfree/htdocs/_not-found/
+/infinityfree/htdocs/*.html
+/infinityfree/htdocs/*.txt
+
+.build-stash/
+storage/uploads/
+nohup.out
+
+# ---------------------------------------------------------------------------
+# Release-repo hygiene — runtime/local-only files must never ship to GitHub
+# ---------------------------------------------------------------------------
+
+# Real environment files (the .env.example template IS committed — negation below)
+.env
+.env.local
+
+# Local database + vault key (real user data; production sets VAULT_KEY env)
+db/*.db
+db/vault.key
+
+# Sandbox + build artifacts
+tmp/
+.next-api/
+tests/
+examples/
+.zscripts/
+agent-ctx/
+infinityfree/
+Caddyfile
+storage/
+download/
+live-*.png
+public/download.html
+public/noema-ai-github-repo.zip
+mini-services/mcp-test/
+
+# Keep the environment template in the repo
+!.env.example
