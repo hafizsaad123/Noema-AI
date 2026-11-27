@@ -60,6 +60,19 @@ function resolveProvider(): Provider {
       apiKey,
       model: process.env.OPENAI_MODEL?.trim() || OPENAI_DEFAULT_MODEL,
     }
+  } else if (process.env.NEON_AI_GATEWAY_TOKEN?.trim() && process.env.NEON_AI_GATEWAY_BASE_URL?.trim()) {
+    // Neon AI Gateway (Backend: Neon.tech) — injected into the Neon Function
+    // automatically (aiGateway: true in neon.ts). OpenAI-compatible: the
+    // chat-completions dialect lives under ${base}/v1. One Neon credential
+    // reaches the whole model catalog. Needs prepaid AI Gateway credits on the
+    // Neon org (Billing); until then requests fail with 403 and the callers
+    // surface the error message.
+    provider = {
+      id: 'openai',
+      baseUrl: `${process.env.NEON_AI_GATEWAY_BASE_URL!.trim().replace(/\/+$/, '')}/v1`,
+      apiKey: process.env.NEON_AI_GATEWAY_TOKEN!.trim(),
+      model: process.env.OPENAI_MODEL?.trim() || 'gpt-5-mini',
+    }
   } else {
     provider = { id: 'zai' }
   }

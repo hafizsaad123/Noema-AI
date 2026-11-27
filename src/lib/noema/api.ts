@@ -1,13 +1,16 @@
 // Shared API helpers for NOEMA route handlers.
-import { NextResponse } from 'next/server'
+//
+// Plain web-standard Response objects — the same handlers run as a Neon
+// Function in production (see src/server/router.ts), not only inside a Next
+// server, so nothing here may depend on next/server.
 import { AuthError } from './auth'
 
 export function ok<T>(data: T, init?: number) {
-  return NextResponse.json(data, { status: init ?? 200 })
+  return Response.json(data, { status: init ?? 200 })
 }
 
 export function fail(message: string, status = 400, extra?: Record<string, unknown>) {
-  return NextResponse.json({ error: message, ...extra }, { status })
+  return Response.json({ error: message, ...extra }, { status })
 }
 
 /** Wrap a handler with uniform error handling. */

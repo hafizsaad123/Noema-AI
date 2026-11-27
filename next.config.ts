@@ -1,16 +1,18 @@
 import type { NextConfig } from "next";
 
-// Two build targets, one codebase:
+// One build target, one codebase:
 //
 //   1. NEXT_WEB=1 (scripts/build-web.mjs) — the pre-rendered static web
 //      frontend for Netlify: `output: "export"` into ./out. The app is a
-//      hash-routed SPA, so the whole product pre-renders; the API routes and
-//      middleware are moved aside by the build script because they live on
-//      the API host (Render).
+//      hash-routed SPA, so the whole product pre-renders. The REST API is
+//      NOT part of this build — it runs as a Neon Function (neon.ts,
+//      src/server/**) against Supabase Postgres, and the deployed frontend
+//      calls it cross-origin via NEXT_PUBLIC_API_URL (netlify.toml).
 //
-//   2. Default (no env) — the full app with API routes + middleware: the
-//      backend host (Render, via `npm run build:api`) and local dev. The
-//      sandbox's standalone production build sets NEXT_OUTPUT_STANDALONE=1.
+//   2. Local dev (next dev) — the SPA only. API calls are rewritten to the
+//      local `neon dev` instance of the SAME function the backend deploys
+//      (see the rewrites below), so local dev runs the exact API code that
+//      ships to Neon.
 const isStaticWeb = process.env.NEXT_WEB === "1";
 
 const nextConfig: NextConfig = isStaticWeb
@@ -23,20 +25,25 @@ const nextConfig: NextConfig = isStaticWeb
       reactStrictMode: false,
     }
   : {
-      ...(process.env.NEXT_OUTPUT_STANDALONE === "1"
-        ? { output: "standalone" as const }
-        : {}),
-      // Optional separate build directory (e.g. running a second instance of
-      // the app for testing without disturbing the primary .next).
-      ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
       typescript: {
         ignoreBuildErrors: true,
       },
       reactStrictMode: false,
-      // Document parsers must run as real Node modules (pdfjs-dist resolves
-      // its worker at runtime — bundling breaks it). Keep them external so
-      // the ingestion pipeline can parse PDFs server-side.
-      serverExternalPackages: ["pdf-parse", "pdfjs-dist", "mammoth", "xlsx", "jszip"],
+      // Local dev: proxy the API to the Neon Function dev server (`neon dev`,
+      // pinned to port 8787 in neon.ts). The proxy runs server-side, so the
+      // browser only ever talks to this origin — same-origin auth (cookies)
+      // keeps working locally.
+      async rewrites() {
+        const api = process.env.LOCAL_API_URL ?? "http://127.0.0.1:8787";
+        return {
+          beforeFiles: [
+            { source: "/api", destination: `${api}/api` },
+            { source: "/api/:path*", destination: `${api}/api/:path*` },
+          ],
+          afterFiles: [],
+          fallback: [],
+        };
+      },
     };
 
 export default nextConfig;

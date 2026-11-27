@@ -1,9 +1,11 @@
 # Netlify — the pre-rendered product frontend (hash-routed SPA published from ./out).
 #
-# The API runs on the backend host (Render). After the API is live, set
-# NEXT_PUBLIC_API_URL to the Render URL (https://<service>.onrender.com) —
-# either below or in Site configuration -> Environment variables — and
-# redeploy. Full walkthrough: DEPLOY.md.
+# The REST API runs as a Neon Function (see neon.ts + DEPLOY.md). Set
+# NEXT_PUBLIC_API_URL below (or in Site configuration -> Environment
+# variables) to the function's invocation URL, then redeploy:
+#   https://<branch-id>-api.compute.<cell>.<region>.aws.neon.tech
+# Until it is set, the SPA calls its own origin for /api and sign-in fails
+# with "Request failed".
 
 [build]
   command = "npm run build:web"
@@ -16,9 +18,6 @@
   NEXT_PUBLIC_SUPABASE_URL = "https://rxosoleyvsfqmksegyxy.supabase.co"
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_II2tdUyN5RZ6SukwoD3y5Q_84IoIgFD"
 
-  # Set this to your Render API URL once the backend is deployed, then redeploy:
-  # NEXT_PUBLIC_API_URL = "https://noema-ai-api.onrender.com"
-
-  # Optional: live chat realtime (the Render chat service). Leave unset to
-  # keep chats on polling.
-  # NEXT_PUBLIC_REALTIME_URL = "https://noema-ai-chat.onrender.com"
+  # The Neon Function invocation URL (neon deploy prints it; also visible in
+  # the Neon Console -> Functions). Requires a redeploy after changing.
+  # NEXT_PUBLIC_API_URL = "https://br-xxxxxxxx-api.compute.c-2.us-east-2.aws.neon.tech"

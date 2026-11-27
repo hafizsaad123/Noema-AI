@@ -5,7 +5,14 @@
 // payloads are stored as text so both providers share identical model code.
 
 generator client {
-  provider = "prisma-client-js"
+  // The Postgres client used by the Neon Function backend. Generated into the
+  // source tree so the function bundle can include it deterministically.
+  // Regenerate after schema changes: `npm run db:generate:pg`.
+  provider      = "prisma-client-js"
+  output        = "../src/generated/prisma"
+  // The Neon Functions runtime is linux-arm64 — ship its query engine with the
+  // generated client (committed; the function's custom bundler stages it).
+  binaryTargets = ["linux-arm64-openssl-3.0.x"]
 }
 
 datasource db {

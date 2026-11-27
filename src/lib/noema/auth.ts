@@ -5,9 +5,15 @@
 // deploys, local dev) and an `Authorization: Bearer <token>` header (the
 // pre-rendered frontend hosted on a different origin than the API — cookies
 // don't travel cross-origin, but the SPA keeps the token in localStorage).
+//
+// The request (its headers, and the response's queued Set-Cookie values)
+// flows through the AsyncLocalStorage request context (request-context.ts),
+// set by src/server/router.ts on every dispatched request — both in the
+// Neon Function (production) and in local dev. No next/headers dependency:
+// the API no longer runs inside a Next server.
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'crypto'
-import { cookies, headers } from 'next/headers'
 import { db } from '@/lib/db'
+import { queueSetCookie, requestContext } from '@/server/request-context'
 
 export const SESSION_COOKIE = 'noema_session'
 
@@ -50,6 +56,35 @@ export function generateToken(): string {
 }
 
 // ---------------------------------------------------------------------------
+// Cookie serialization (web-standard Set-Cookie queue — no next/headers)
+// ---------------------------------------------------------------------------
+
+function serializeSessionCookie(token: string, expiresAt: Date): string {
+  const secure = process.env.NODE_ENV === 'production'
+  return [
+    `${SESSION_COOKIE}=${token}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    secure ? 'Secure' : null,
+    `Expires=${expiresAt.toUTCString()}`,
+  ]
+    .filter(Boolean)
+    .join('; ')
+}
+
+function sessionCookieExpiry(): string {
+  return new Date(0).toUTCString()
+}
+
+function readCookie(name: string): string | null {
+  const header = requestContext()?.request.headers.get('cookie')
+  if (!header) return null
+  const match = header.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+// ---------------------------------------------------------------------------
 // Sessions
 // ---------------------------------------------------------------------------
 
@@ -57,59 +92,42 @@ export async function createSession(userId: string): Promise<string> {
   const token = generateToken()
   const expiresAt = new Date(Date.now() + SESSION_MS)
   await db.session.create({ data: { token, userId, expiresAt } })
-  const cookieStore = await cookies()
-  cookieStore.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    expires: expiresAt,
-  })
+  // Queued on the request context; the router merges it into the response as
+  // a Set-Cookie header (same-origin deployments and local dev). Cross-origin
+  // frontends use the returned Bearer token instead — cookies don't travel.
+  queueSetCookie(serializeSessionCookie(token, expiresAt))
   return token
 }
 
 /**
  * Re-issue the session cookie with a fresh "never expires" horizon.
  *
- * Route-handler only (cookies can't be mutated during RSC render). Called from
- * /api/auth/me on every app load, so cookies issued under the old 30-day
- * policy are transparently upgraded to the 10-year one.
+ * Called from /api/auth/me on every app load, so cookies issued under the old
+ * 30-day policy are transparently upgraded to the 10-year one. No-op when the
+ * request carries no cookie (cross-origin Bearer clients).
  */
 export async function refreshSessionCookie(): Promise<void> {
-  try {
-    const cookieStore = await cookies()
-    const token = cookieStore.get(SESSION_COOKIE)?.value
-    if (!token) return
-    cookieStore.set(SESSION_COOKIE, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      expires: new Date(Date.now() + SESSION_MS),
-    })
-  } catch {
-    // Best effort — never fail a request over a cookie refresh.
-  }
+  const token = readCookie(SESSION_COOKIE)
+  if (!token) return
+  queueSetCookie(serializeSessionCookie(token, new Date(Date.now() + SESSION_MS)))
 }
 
 /** Session token from the Authorization: Bearer header, if present. */
-export async function bearerToken(): Promise<string | null> {
-  const headerList = await headers()
-  const authz = headerList.get('authorization')
+export function bearerToken(): string | null {
+  const authz = requestContext()?.request.headers.get('authorization')
   if (!authz?.toLowerCase().startsWith('bearer ')) return null
   const token = authz.slice(7).trim()
   return token || null
 }
 
 export async function destroySession(): Promise<void> {
-  const cookieStore = await cookies()
-  const token = cookieStore.get(SESSION_COOKIE)?.value
-  const bearer = await bearerToken()
+  const cookieToken = readCookie(SESSION_COOKIE)
+  const bearer = bearerToken()
   // Sign-out must kill the session regardless of which transport carried it.
-  for (const t of new Set([token, bearer].filter((x): x is string => Boolean(x)))) {
+  for (const t of new Set([cookieToken, bearer].filter((x): x is string => Boolean(x)))) {
     await db.session.deleteMany({ where: { token: t } })
   }
-  cookieStore.delete(SESSION_COOKIE)
+  if (cookieToken) queueSetCookie(sessionCookieExpiry())
 }
 
 export interface AuthContext {
@@ -122,8 +140,7 @@ export interface AuthContext {
 
 /** Resolve the current authenticated user + active workspace, or null. */
 export async function getAuth(): Promise<AuthContext | null> {
-  const cookieStore = await cookies()
-  const token = cookieStore.get(SESSION_COOKIE)?.value ?? (await bearerToken())
+  const token = readCookie(SESSION_COOKIE) ?? bearerToken()
   if (!token) return null
 
   const session = await db.session.findUnique({

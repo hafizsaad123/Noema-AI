@@ -4,7 +4,7 @@
 
 Noema is a single product with everything behind one fast, pre-rendered frontend: notes, documents, knowledge graph, tasks, team chats, whiteboards, forms, artifacts, and a Noema AI command bar that turns knowledge into finished work.
 
-![Stack](https://img.shields.io/badge/frontend-Netlify-00AD9F) ![Stack](https://img.shields.io/badge/backend-Render-46E3B7) ![Stack](https://img.shields.io/badge/database-Supabase-3FCF8E)
+![Stack](https://img.shields.io/badge/frontend-Netlify-00AD9F) ![Stack](https://img.shields.io/badge/backend-Neon_Functions-00E599) ![Stack](https://img.shields.io/badge/database-Supabase-3FCF8E)
 
 ## Features
 
@@ -26,11 +26,12 @@ Noema is a single product with everything behind one fast, pre-rendered frontend
 
 ```
         ┌─────────────────┐         ┌──────────────────────────────┐
-Users ─▶│ Netlify         │   API   │ Render                       │
-        │ pre-rendered    │────────▶│ noema-ai-api  (Next.js API)  │
-        │ SPA (out/)      │  CORS + │ noema-ai-chat (socket.io)    │
-        └─────────────────┘  Bearer └──────────────┬───────────────┘
-                                              Prisma
+Users ─▶│ Netlify         │   API   │ Neon (lingering-grass)        │
+        │ pre-rendered    │────────▶│ `api` Neon Function           │
+        │ SPA (out/)      │  CORS + │ (85 REST routes + SSE, one    │
+        └─────────────────┘  Bearer │  bundle — neon.ts)           │
+                             token └──────────────┬───────────────┘
+                                           Prisma (arm64 engine)
                                                 │
                                         ┌───────▼────────┐
                                         │ Supabase       │
@@ -40,7 +41,7 @@ Users ─▶│ Netlify         │   API   │ Render                       │
 ```
 
 - **Frontend — Netlify**: the product is a hash-routed SPA (everything behind `/`), pre-rendered by `npm run build:web` into `out/`. No server needed, no plugin roulette.
-- **Backend — Render**: the full Next.js app (`npm run build:api` / `npm run start:api`) serves the REST API and SSE streams, plus an independent socket.io chat service for realtime.
+- **Backend — Neon**: the entire REST API (85 routes under `src/server/routes/`) runs as one long-running Neon Function (`src/server/neon-function.ts`, dispatched by `src/server/router.ts` with CORS + sessions). It streams for as long as bytes flow — no serverless time caps — and the Neon AI Gateway (`aiGateway: true` in `neon.ts`) provides OpenAI-compatible models with one credential.
 - **Database — Supabase**: Postgres via Prisma (`supabase/schema.sql` provisions all 35 tables) and Storage for file uploads. The official `@supabase/ssr` client helpers stay wired in `src/utils/supabase/` for the optional Supabase Auth adoption (e.g. re-enabling "Continue with Google" later).
 - **First-time Supabase setup (tables + SMTP email delivery): [supabase/SETUP.md](./supabase/SETUP.md).**
 
@@ -70,19 +71,22 @@ npm run dev            # http://localhost:3000
 Optional local extras:
 
 ```bash
-npm run build:web       # the Netlify artifact → ./out
-npm run build:api      # the Render API build (Postgres schema)
-cd mini-services/chat-service && bun install && bun run dev   # realtime chats (port 3003)
+npm run build:web       # the Netlify artifact → ./out (same as npm run build)
+npm run db:generate:pg  # regenerate the committed Postgres client (after schema changes)
+npm run gen:router      # regenerate src/server/router.ts (after adding API routes)
+neon dev                # run the backend function standalone (npm run dev starts it too)
 ```
 
 ## Repository map
 
 ```
 ├── src/
-│   ├── app/                  # the SPA (page.tsx, hash router) + API routes (app/api/*)
+│   ├── app/                  # the SPA (page.tsx, hash router)
+│   ├── server/               # the backend: routes/** (85 handlers), router.ts, neon-function.ts
+│   ├── generated/prisma/     # committed Postgres client + arm64 engine (Neon runtime)
 │   ├── components/noema/      # marketing, auth, app views, shared UI
 │   ├── lib/noema/            # API helpers, auth, AI provider layer, ingestion, storage
-│   ├── middleware.ts         # CORS for /api + Supabase session wiring
+│   ├── middleware.ts         # Supabase session wiring (documents)
 │   └── utils/supabase/       # official Supabase Next.js client helpers
 ├── prisma/
 │   ├── schema.prisma         # canonical PostgreSQL schema (Supabase)
@@ -90,9 +94,9 @@ cd mini-services/chat-service && bun install && bun run dev   # realtime chats (
 ├── supabase/
 │   ├── schema.sql            # first-time database provisioning (35 tables)
 │   └── SETUP.md              # tables + email delivery walkthrough
-├── mini-services/chat-service/  # realtime chat service (deployed via render.yaml)
+├── neon.ts                   # Neon infra-as-code: the `api` function + env + AI gateway
+├── neon/                     # bundle-api.mjs — the function's custom esbuild bundler
 ├── netlify.toml              # frontend deploy config
-├── render.yaml               # backend blueprint (API + chat, one click)
 └── DEPLOY.md                 # the complete deployment walkthrough
 ```
 
