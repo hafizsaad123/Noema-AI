@@ -109,3 +109,4 @@ mini-services/mcp-test/
 
 # Keep the environment template in the repo
 !.env.example
+.neon
