@@ -208,13 +208,19 @@ export async function handleApiRequest(request: Request): Promise<Response> {
 const MISCONFIGURED_DB_MESSAGE =
   'Database is not connected. Set DATABASE_URL (the Supabase Postgres pooler connection string) in Netlify → Site configuration → Environment variables, then redeploy the site. See DEPLOY.md in the repo for the exact steps.'
 
+const TABLES_MISSING_MESSAGE =
+  'The database is connected but the tables are not created yet. Run "npm run db:push:pg" with DATABASE_URL in .env (or run supabase/schema.sql in the Supabase SQL editor) — DEPLOY.md Step 1.'
+
 /** Map Prisma connection failures to the clear 503 setup message. */
 function databaseFailureMessage(err: unknown): string | null {
   const anyErr = err as { error_code?: unknown; code?: unknown; message?: unknown }
   const code = String(anyErr?.error_code ?? anyErr?.code ?? '')
+  // Tables/schema missing — the connection itself is fine.
+  if (/^P20(21|22)$/.test(code)) return TABLES_MISSING_MESSAGE
   if (/^P10(01|02|03|07|08|10|11)$/.test(code)) return MISCONFIGURED_DB_MESSAGE
   const message = String(anyErr?.message ?? '')
-  if (/can't reach database server|does not exist in the current database|authentication failed|too many connections/i.test(message)) {
+  if (/does not exist in the current database|the table .+ does not exist/i.test(message)) return TABLES_MISSING_MESSAGE
+  if (/can't reach database server|authentication failed|too many connections/i.test(message)) {
     return \`\${MISCONFIGURED_DB_MESSAGE} (server said: \${message.slice(0, 160)})\`
   }
   return null
