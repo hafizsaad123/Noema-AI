@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Generates src/server/router.ts — the portable API router used by BOTH the
-// Neon Function (production) and local dev (via next.config rewrites to the
-// `neon dev` server). Scans src/server/routes/**/route.ts (the Next.js App
-// Router API handlers, kept verbatim) and emits the import table.
+// Netlify Function (production) and local dev (via next.config rewrites to
+// the api-server running the same production bundle). Scans
+// src/server/routes/**/route.ts (the Next.js App Router API handlers, kept
+// verbatim) and emits the import table.
 //
 // Run after adding/removing/moving API routes: `node scripts/gen-router.mjs`.
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs'
@@ -142,17 +143,31 @@ function withRouteHeaders(res: Response, setCookies: string[]): Response {
 
 /**
  * The portable API entry point. Serves every handler under src/server/routes:
- *   - Neon Function (production): exported from src/server/neon-function.ts
- *   - Local dev: the Next dev server rewrites /api/* here (next.config.ts),
- *     pointing at the 'neon dev' instance of the same function.
+ *   - Netlify Function (production): exported from src/server/netlify-function.ts
+ *     (netlify.toml rewrites /api/* to the function's mount — the mount path
+ *     shape is normalized below either way)
+ *   - Local dev: the Next dev server rewrites /api/* to the local api-server
+ *     (scripts/api-server.mjs serving the same bundle on port 8787).
  */
 export async function handleApiRequest(request: Request): Promise<Response> {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: corsHeaders() })
   }
 
+  // Same-origin on Netlify now — but keep the CORS headers so the API can
+  // also be consumed cross-origin if it is ever split out again.
+  if (!process.env.DATABASE_URL) {
+    return withRouteHeaders(jsonError(MISCONFIGURED_DB_MESSAGE, 503), [])
+  }
+
   const url = new URL(request.url)
-  const path = url.pathname.replace(/^\\/api/, '').replace(/^\\/+/, '')
+  // Normalize the mount path: the API is reached as /api/* in local dev
+  // (Next rewrites) and either /api/* or / .netlify/functions/api/* on
+  // Netlify (the rewrite shape depends on how the function was invoked).
+  const path = url.pathname
+    .replace(/^\\/\\.netlify\\/functions\\/[^/]+(?=\\/|$)/, '')
+    .replace(/^\\/api(?=\\/|$)/, '')
+    .replace(/^\\/+/, '')
   const segments = path === '' ? [] : path.split('/').filter((s) => s.length > 0)
   // Trailing-slash variants: /api/foo/ and /api/foo both match.
   const cleaned = segments.length > 0 && url.pathname.endsWith('/') ? segments.slice(0, -1) : segments
@@ -180,10 +195,29 @@ export async function handleApiRequest(request: Request): Promise<Response> {
     )
   } catch (err) {
     console.error('[noema-api]', err)
-    const message = err instanceof Error ? err.message : 'An unexpected error occurred'
-    response = jsonError(message, 500)
+    const friendly = databaseFailureMessage(err)
+    response = jsonError(friendly ?? (err instanceof Error ? err.message : 'An unexpected error occurred'), friendly ? 503 : 500)
   }
   return withRouteHeaders(response, ctx.setCookies)
+}
+
+// ---------------------------------------------------------------------------
+// Database misconfiguration — surfaced clearly instead of a vague 500.
+// ---------------------------------------------------------------------------
+
+const MISCONFIGURED_DB_MESSAGE =
+  'Database is not connected. Set DATABASE_URL (the Supabase Postgres pooler connection string) in Netlify → Site configuration → Environment variables, then redeploy the site. See DEPLOY.md in the repo for the exact steps.'
+
+/** Map Prisma connection failures to the clear 503 setup message. */
+function databaseFailureMessage(err: unknown): string | null {
+  const anyErr = err as { error_code?: unknown; code?: unknown; message?: unknown }
+  const code = String(anyErr?.error_code ?? anyErr?.code ?? '')
+  if (/^P10(01|02|03|07|08|10|11)$/.test(code)) return MISCONFIGURED_DB_MESSAGE
+  const message = String(anyErr?.message ?? '')
+  if (/can't reach database server|does not exist in the current database|authentication failed|too many connections/i.test(message)) {
+    return \`\${MISCONFIGURED_DB_MESSAGE} (server said: \${message.slice(0, 160)})\`
+  }
+  return null
 }
 `
 

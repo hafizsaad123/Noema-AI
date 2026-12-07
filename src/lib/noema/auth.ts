@@ -9,7 +9,7 @@
 // The request (its headers, and the response's queued Set-Cookie values)
 // flows through the AsyncLocalStorage request context (request-context.ts),
 // set by src/server/router.ts on every dispatched request — both in the
-// Neon Function (production) and in local dev. No next/headers dependency:
+// Netlify Function (production) and in local dev. No next/headers dependency:
 // the API no longer runs inside a Next server.
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'crypto'
 import { db } from '@/lib/db'

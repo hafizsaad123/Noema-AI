@@ -5,14 +5,17 @@
 // payloads are stored as text so both providers share identical model code.
 
 generator client {
-  // The Postgres client used by the Neon Function backend. Generated into the
+  // The Postgres client used by the Netlify Function backend. Generated into the
   // source tree so the function bundle can include it deterministically.
   // Regenerate after schema changes: `npm run db:generate:pg`.
   provider      = "prisma-client-js"
   output        = "../src/generated/prisma"
-  // The Neon Functions runtime is linux-arm64 — ship its query engine with the
-  // generated client (committed; the function's custom bundler stages it).
-  binaryTargets = ["linux-arm64-openssl-3.0.x"]
+  // The API runs as a Netlify Function (AWS Lambda, x86_64) in production and
+  // on the local dev box (linux-arm64 in this sandbox) — ship the engines for
+  // every host it may boot on. scripts/build-api.mjs stages them all next to
+  // the bundle; src/server/engine-path.ts picks the one that matches the
+  // running OS at function start.
+  binaryTargets = ["linux-arm64-openssl-3.0.x", "debian-openssl-3.0.x", "rhel-openssl-3.0.x"]
 }
 
 datasource db {

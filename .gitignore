@@ -109,7 +109,10 @@ mini-services/mcp-test/
 
 # Keep the environment template in the repo
 !.env.example
-.neon
+# Local API server log + the locally-built function bundle (Netlify builds
+# netlify/functions/api itself during the site build — build:api)
+api-server.log
+netlify/functions/
 dev.log
 neon-dev.log
 node_modules/.neon-dev/

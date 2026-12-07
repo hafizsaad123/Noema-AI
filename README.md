@@ -4,7 +4,7 @@
 
 Noema is a single product with everything behind one fast, pre-rendered frontend: notes, documents, knowledge graph, tasks, team chats, whiteboards, forms, artifacts, and a Noema AI command bar that turns knowledge into finished work.
 
-![Stack](https://img.shields.io/badge/frontend-Netlify-00AD9F) ![Stack](https://img.shields.io/badge/backend-Neon_Functions-00E599) ![Stack](https://img.shields.io/badge/database-Supabase-3FCF8E)
+![Stack](https://img.shields.io/badge/frontend-Netlify-00AD9F) ![Stack](https://img.shields.io/badge/backend-Netlify_Functions-00AD9F) ![Stack](https://img.shields.io/badge/database-Supabase-3FCF8E)
 
 ## Features
 
@@ -25,24 +25,26 @@ Noema is a single product with everything behind one fast, pre-rendered frontend
 ## Architecture
 
 ```
-        ┌─────────────────┐         ┌──────────────────────────────┐
-Users ─▶│ Netlify         │   API   │ Neon (lingering-grass)        │
-        │ pre-rendered    │────────▶│ `api` Neon Function           │
-        │ SPA (out/)      │  CORS + │ (85 REST routes + SSE, one    │
-        └─────────────────┘  Bearer │  bundle — neon.ts)           │
-                             token └──────────────┬───────────────┘
-                                           Prisma (arm64 engine)
-                                                │
-                                        ┌───────▼────────┐
-                                        │ Supabase       │
-                                        │ Postgres       │
-                                        │ + Storage      │
-                                        └────────────────┘
+              ┌───────────────────────────────────────────────┐
+ Users ─────▶ │ Netlify — one site, one origin                │
+              │                                               │
+              │  out/            pre-rendered SPA              │
+              │  netlify/       the `api` function:            │
+              │  functions/api/  85 REST routes + SSE,         │
+              │                 one esbuild bundle             │
+              │  /api/*  ──────▶  rewritten to the function    │
+              └───────────────────────┬───────────────────────┘
+                                 Prisma (engines shipped with the bundle)
+                                      │
+                              ┌───────▼────────┐
+                              │ Supabase         │
+                              │ Postgres         │
+                              │ + Storage        │
+                              └──────────────────┘
 ```
 
-- **Frontend — Netlify**: the product is a hash-routed SPA (everything behind `/`), pre-rendered by `npm run build:web` into `out/`. No server needed, no plugin roulette.
-- **Backend — Neon**: the entire REST API (85 routes under `src/server/routes/`) runs as one long-running Neon Function (`src/server/neon-function.ts`, dispatched by `src/server/router.ts` with CORS + sessions). It streams for as long as bytes flow — no serverless time caps — and the Neon AI Gateway (`aiGateway: true` in `neon.ts`) provides OpenAI-compatible models with one credential.
-- **Database — Supabase**: Postgres via Prisma (`supabase/schema.sql` provisions all 35 tables) and Storage for file uploads. The official `@supabase/ssr` client helpers stay wired in `src/utils/supabase/` for the optional Supabase Auth adoption (e.g. re-enabling "Continue with Google" later).
+- **Frontend + Backend — Netlify**: the product is a hash-routed SPA (everything behind `/`), pre-rendered by `npm run build:web` into `out/`, and the entire REST API (85 routes under `src/server/routes/`) deploys as one Netlify Function (`netlify/functions/api/`, built by `scripts/build-api.mjs`). Same origin → auth cookies work, no CORS, no second host.
+- **Database — Supabase**: Postgres via Prisma (`npm run db:push:pg` provisions all 35 tables) and Storage for file uploads. The official `@supabase/ssr` client helpers stay wired in `src/utils/supabase/` for the optional Supabase Auth adoption (e.g. re-enabling "Continue with Google" later).
 - **First-time Supabase setup (tables + SMTP email delivery): [supabase/SETUP.md](./supabase/SETUP.md).**
 
 **Deployment walkthrough with every click and value: [DEPLOY.md](./DEPLOY.md).**
@@ -72,9 +74,9 @@ Optional local extras:
 
 ```bash
 npm run build:web       # the Netlify artifact → ./out (same as npm run build)
+npm run build:api       # rebuild the Netlify function bundle
 npm run db:generate:pg  # regenerate the committed Postgres client (after schema changes)
 npm run gen:router      # regenerate src/server/router.ts (after adding API routes)
-neon dev                # run the backend function standalone (npm run dev starts it too)
 ```
 
 ## Repository map
@@ -82,8 +84,8 @@ neon dev                # run the backend function standalone (npm run dev start
 ```
 ├── src/
 │   ├── app/                  # the SPA (page.tsx, hash router)
-│   ├── server/               # the backend: routes/** (85 handlers), router.ts, neon-function.ts
-│   ├── generated/prisma/     # committed Postgres client + arm64 engine (Neon runtime)
+│   ├── server/               # the backend: routes/** (85 handlers), router.ts, netlify-function.ts
+│   ├── generated/prisma/     # committed Postgres client + query engines (Lambda x86_64 + arm64)
 │   ├── components/noema/      # marketing, auth, app views, shared UI
 │   ├── lib/noema/            # API helpers, auth, AI provider layer, ingestion, storage
 │   ├── middleware.ts         # Supabase session wiring (documents)
@@ -94,15 +96,15 @@ neon dev                # run the backend function standalone (npm run dev start
 ├── supabase/
 │   ├── schema.sql            # first-time database provisioning (35 tables)
 │   └── SETUP.md              # tables + email delivery walkthrough
-├── neon.ts                   # Neon infra-as-code: the `api` function + env + AI gateway
-├── neon/                     # bundle-api.mjs — the function's custom esbuild bundler
-├── netlify.toml              # frontend deploy config
+├── netlify.toml              # deploy config: SPA build + the api function + /api rewrites
+├── netlify/functions/api/    # the built API function (index.mjs + Prisma engines) — built by build:api, deployed by Netlify
+├── scripts/                  # dev + build orchestration (build-web, build-api, api-server, db scripts)
 └── DEPLOY.md                 # the complete deployment walkthrough
 ```
 
 ## Environment variables
 
-See [.env.example](./.env.example) — every variable documented, with the ones that matter in production: `DATABASE_URL` (Supabase pooler), `SUPABASE_SERVICE_ROLE_KEY`, `ALLOWED_ORIGIN`, `NEXT_PUBLIC_API_URL`, `SMTP_*` (password reset + invite emails), and optionally `OPENAI_API_KEY` (any OpenAI-compatible provider unlocks full AI).
+See [.env.example](./.env.example) — every variable documented, with the ones that matter in production: `DATABASE_URL` (Supabase pooler — set in the Netlify UI, never committed), `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_*` (password reset + invite emails), and optionally `OPENAI_API_KEY` (any OpenAI-compatible provider unlocks full AI).
 
 ## License
 

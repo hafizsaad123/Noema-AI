@@ -8,12 +8,13 @@
 //     into node_modules/.prisma/client (`import from '@prisma/client'`,
 //     `npm run db:generate`). Its query engine resolves from node_modules.
 //
-//   - postgres:// (Supabase Postgres — the Neon Function in production) —
+//   - postgres:// (Supabase Postgres — the Netlify Function in production) —
 //     generated from prisma/schema.prisma into src/generated/prisma
-//     (`npm run db:generate:pg`), committed with the linux-arm64 query
-//     engine the Neon Functions runtime loads (neon/bundle-api.mjs stages
-//     the engine next to the bundle; src/server/engine-path.ts points
-//     PRISMA_QUERY_ENGINE_LIBRARY at it before this module evaluates).
+//     (`npm run db:generate:pg`), committed with the Prisma query engines
+//     for every host the function boots on (scripts/build-api.mjs stages
+//     them next to the bundle; src/server/engine-path.ts points
+//     PRISMA_QUERY_ENGINE_LIBRARY at the matching one before this module
+//     evaluates).
 //
 // Both clients expose the identical model surface (the schemas mirror each
 // other), so the app is provider-agnostic.

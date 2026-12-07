@@ -1,7 +1,7 @@
 // NOEMA request context — AsyncLocalStorage holding the current API request.
 //
-// The API runs as a Neon Function in production and through the same function
-// locally (`neon dev` + Next dev rewrites). Route handlers are plain
+// The API runs as a Netlify Function in production and through the same bundle
+// locally (api-server + Next dev rewrites). Route handlers are plain
 // (Request, { params }) => Response functions shared by both hosts, so the
 // current request travels through AsyncLocalStorage rather than Next.js's
 // request APIs (next/headers), which only exist inside a Next server.

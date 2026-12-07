@@ -61,12 +61,11 @@ function resolveProvider(): Provider {
       model: process.env.OPENAI_MODEL?.trim() || OPENAI_DEFAULT_MODEL,
     }
   } else if (process.env.NEON_AI_GATEWAY_TOKEN?.trim() && process.env.NEON_AI_GATEWAY_BASE_URL?.trim()) {
-    // Neon AI Gateway (Backend: Neon.tech) — injected into the Neon Function
-    // automatically (aiGateway: true in neon.ts). OpenAI-compatible: the
-    // chat-completions dialect lives under ${base}/v1. One Neon credential
-    // reaches the whole model catalog. Needs prepaid AI Gateway credits on the
-    // Neon org (Billing); until then requests fail with 403 and the callers
-    // surface the error message.
+    // Neon AI Gateway (optional legacy wiring) — honored only when
+    // NEON_AI_GATEWAY_* env vars are set on the function. OpenAI-compatible:
+    // the chat-completions dialect lives under ${base}/v1. Until credits are
+    // added on the gateway, requests fail with 403 and the callers surface
+    // the error message.
     provider = {
       id: 'openai',
       baseUrl: `${process.env.NEON_AI_GATEWAY_BASE_URL!.trim().replace(/\/+$/, '')}/v1`,

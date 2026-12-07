@@ -1,10 +1,11 @@
 // NOEMA portable API router — one router, two hosts.
 //
-// The REST API is served by a Neon Function in production (Backend: Neon.tech;
-// see src/server/neon-function.ts and neon.ts) and by the same function's local
-// `neon dev` instance during development (the Next dev server rewrites /api/*
-// to it — see next.config.ts). Both hosts dispatch through this module, so
-// there is exactly one API implementation in the codebase.
+// The REST API is served by a Netlify Function in production (Backend:
+// Netlify Functions; see src/server/netlify-function.ts and netlify.toml)
+// and by the same function's local api-server (scripts/api-server.mjs, the
+// production bundle on port 8787) during development — the Next dev server
+// rewrites /api/* to it (see next.config.ts). Both hosts dispatch through
+// this module, so there is exactly one API implementation in the codebase.
 //
 // Handlers are the Next.js App Router API handlers, kept verbatim under
 // src/server/routes/**/route.ts (they are plain web-standard

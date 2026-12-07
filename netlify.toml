@@ -1,23 +1,55 @@
-# Netlify — the pre-rendered product frontend (hash-routed SPA published from ./out).
+# Netlify — ONE site, ONE origin: https://ainoema.netlify.app
 #
-# The REST API runs as a Neon Function (see neon.ts + DEPLOY.md). Set
-# NEXT_PUBLIC_API_URL below (or in Site configuration -> Environment
-# variables) to the function's invocation URL, then redeploy:
-#   https://<branch-id>-api.compute.<cell>.<region>.aws.neon.tech
-# Until it is set, the SPA calls its own origin for /api and sign-in fails
-# with "Request failed".
+#   ./out                        — the pre-rendered SPA frontend (hash-routed)
+#   netlify/functions/api/       — the REST API as a Netlify Function
+#                                  (the full backend: 85 routes, sessions, SSE)
+#
+# /api/* is rewritten to the function, so the SPA talks to its own origin —
+# auth cookies work, there is no CORS, no second host, no cross-origin token
+# handoff. The database is Supabase Postgres: set DATABASE_URL in the
+# Netlify UI (Site configuration → Environment variables) — the Supabase
+# dashboard "Connect → Transaction pooler" string with
+# ?pgbouncer=true&connection_limit=1 appended. See DEPLOY.md for the
+# complete walkthrough.
 
 [build]
-  command = "npm run build:web"
+  command = "npm run build:web && npm run build:api"
   publish = "out"
+  functions = "netlify/functions"
 
 [build.environment]
   NODE_VERSION = "22"
 
-  # Supabase project (client-safe values).
+  # Supabase project (client-safe values — baked into the frontend bundle).
   NEXT_PUBLIC_SUPABASE_URL = "https://rxosoleyvsfqmksegyxy.supabase.co"
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_II2tdUyN5RZ6SukwoD3y5Q_84IoIgFD"
 
-  # The Neon Function invocation URL (neon deploy prints it; also visible in
-  # the Neon Console -> Functions). Requires a redeploy after changing.
-  # NEXT_PUBLIC_API_URL = "https://br-xxxxxxxx-api.compute.c-2.us-east-2.aws.neon.tech"
+  # DATABASE_URL (Supabase Postgres pooler — contains the project password) is
+  # set in the Netlify UI, never in this file. The API answers a clear 503
+  # setup message until it is present.
+
+# The API function — built by scripts/build-api.mjs (index.mjs + the staged
+# Prisma engines, which ship inside the function archive).
+[functions]
+  node_bundler = "esbuild"
+
+# /api → the function (both the exact root and the wildcard; status 200 = a
+# transparent rewrite, not a browser redirect).
+[[redirects]]
+  from = "/api"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# SPA fallback — everything else is a static file from ./out (hash routing
+# means deep links stay on /, but a stray path should still get the app).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

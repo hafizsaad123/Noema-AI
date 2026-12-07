@@ -1,6 +1,6 @@
 // NOEMA middleware — document requests only.
 //
-// The REST API is served by the Neon Function (src/server/**), which owns
+// The REST API is served by the Netlify Function (src/server/**), which owns
 // its own CORS handling (src/server/router.ts), so /api is no longer matched
 // here. For document requests this keeps the Supabase session-refresh wiring
 // from the official Supabase Next.js integration guide

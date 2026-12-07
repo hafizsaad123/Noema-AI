@@ -1,6 +1,6 @@
 // Shared API helpers for NOEMA route handlers.
 //
-// Plain web-standard Response objects — the same handlers run as a Neon
+// Plain web-standard Response objects — the same handlers run as a Netlify
 // Function in production (see src/server/router.ts), not only inside a Next
 // server, so nothing here may depend on next/server.
 import { AuthError } from './auth'
