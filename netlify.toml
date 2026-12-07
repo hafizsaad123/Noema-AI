@@ -34,18 +34,18 @@
   node_bundler = "esbuild"
 
 # /api → the function (both the exact root and the wildcard; status 200 = a
-# transparent rewrite, not a browser redirect).
+# transparent rewrite, not a browser redirect). No `force` needed (no static
+# /api files exist) — and un-forced rewrites keep OPTIONS preflight requests
+# answerable by the edge instead of forcing them into the function pipeline.
 [[redirects]]
   from = "/api"
   to = "/.netlify/functions/api"
   status = 200
-  force = true
 
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/:splat"
   status = 200
-  force = true
 
 # SPA fallback — everything else is a static file from ./out (hash routing
 # means deep links stay on /, but a stray path should still get the app).
