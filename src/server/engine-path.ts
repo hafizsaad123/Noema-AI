@@ -11,6 +11,12 @@
 // one matching the running OS, but ONLY when the Postgres client is in use
 // (production, DATABASE_URL=postgres://); local dev (SQLite) resolves its own
 // native engine from node_modules.
+//
+// Netlify re-bundles index.mjs with its own esbuild pass, which cannot trace
+// runtime-computed engine paths, so the staged engines may land anywhere in
+// the function archive — next to the bundle, at the archive root, or at their
+// repo-relative path (netlify.toml included_files copies them to all of
+// those). Search every plausible location before giving up.
 import { existsSync } from 'node:fs'
 import { arch } from 'node:os'
 import path from 'node:path'
@@ -28,19 +34,37 @@ const ENGINE_CANDIDATES: Record<string, string[]> = {
   ],
 }
 
+// Directories the staged engines may live in, in likelihood order:
+//   - next to this module (the normal layout: staged beside index.mjs, and
+//     wherever Netlify's re-bundle places the entry point)
+//   - the archive root (cwd on AWS Lambda is the extraction root, /var/task)
+//   - the repo-relative locations the included_files patterns in
+//     netlify.toml copy into the archive with their paths preserved
+function engineSearchDirs(): string[] {
+  const dirs: string[] = []
+  try {
+    dirs.push(path.dirname(fileURLToPath(import.meta.url)))
+  } catch {
+    // import.meta.url unavailable in this runtime — cwd candidates suffice
+  }
+  const cwd = process.cwd()
+  dirs.push(
+    cwd,
+    path.join(cwd, 'netlify', 'functions', 'api'),
+    path.join(cwd, 'src', 'generated', 'prisma'),
+  )
+  return [...new Set(dirs)]
+}
+
 if (/^(postgres(ql)?|prisma):\/\//i.test(process.env.DATABASE_URL ?? '')) {
   if (!process.env.PRISMA_QUERY_ENGINE_LIBRARY) {
-    for (const name of ENGINE_CANDIDATES[arch()] ?? []) {
-      // Look next to this module (the normal layout: the bundler stages the
-      // engines beside index.mjs) and, as a fallback, in the process working
-      // directory (covers hosts that re-bundle the handler into a different
-      // location inside the function archive).
-      const besideModule = fileURLToPath(new URL(`./${name}`, import.meta.url))
-      const besideCwd = `${process.cwd()}${process.cwd().endsWith(path.sep) ? '' : path.sep}${name}`
-      const engine = [besideModule, besideCwd].find((p) => existsSync(p))
-      if (engine) {
-        process.env.PRISMA_QUERY_ENGINE_LIBRARY = engine
-        break
+    candidateLoop: for (const name of ENGINE_CANDIDATES[arch()] ?? []) {
+      for (const dir of engineSearchDirs()) {
+        const engine = path.join(dir, name)
+        if (existsSync(engine)) {
+          process.env.PRISMA_QUERY_ENGINE_LIBRARY = engine
+          break candidateLoop
+        }
       }
     }
   }

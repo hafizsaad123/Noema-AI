@@ -30,8 +30,21 @@
 
 # The API function — built by scripts/build-api.mjs (index.mjs + the staged
 # Prisma engines, which ship inside the function archive).
+#
+# Netlify re-bundles the function with esbuild and drops any file it cannot
+# statically trace — including the staged libquery_engine-*.so.node binaries
+# (engine-path.ts locates them via a runtime-computed path, invisible to the
+# bundler). included_files force-ships them into the archive, covering every
+# layout the re-bundle may produce:
+#   *.so.node                          — relative to the function dir
+#                                        (netlify/functions/api) → archive root
+#   /netlify/functions/api/*.so.node   — repo-relative, path preserved
+#   /src/generated/prisma/*.so.node    — repo-relative, path preserved; this is
+#                                        also where Prisma itself searches first
+#                                        (/var/task/src/generated/prisma)
 [functions]
   node_bundler = "esbuild"
+  included_files = ["*.so.node", "/netlify/functions/api/*.so.node", "/src/generated/prisma/*.so.node"]
 
 # /api → the function (both the exact root and the wildcard; status 200 = a
 # transparent rewrite, not a browser redirect). No `force` needed (no static
