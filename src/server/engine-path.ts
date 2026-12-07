@@ -13,6 +13,7 @@
 // native engine from node_modules.
 import { existsSync } from 'node:fs'
 import { arch } from 'node:os'
+import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // Candidate engines for the current architecture, most-compatible first.
@@ -30,9 +31,15 @@ const ENGINE_CANDIDATES: Record<string, string[]> = {
 if (/^(postgres(ql)?|prisma):\/\//i.test(process.env.DATABASE_URL ?? '')) {
   if (!process.env.PRISMA_QUERY_ENGINE_LIBRARY) {
     for (const name of ENGINE_CANDIDATES[arch()] ?? []) {
-      const engine = new URL(`./${name}`, import.meta.url)
-      if (existsSync(fileURLToPath(engine))) {
-        process.env.PRISMA_QUERY_ENGINE_LIBRARY = fileURLToPath(engine)
+      // Look next to this module (the normal layout: the bundler stages the
+      // engines beside index.mjs) and, as a fallback, in the process working
+      // directory (covers hosts that re-bundle the handler into a different
+      // location inside the function archive).
+      const besideModule = fileURLToPath(new URL(`./${name}`, import.meta.url))
+      const besideCwd = `${process.cwd()}${process.cwd().endsWith(path.sep) ? '' : path.sep}${name}`
+      const engine = [besideModule, besideCwd].find((p) => existsSync(p))
+      if (engine) {
+        process.env.PRISMA_QUERY_ENGINE_LIBRARY = engine
         break
       }
     }

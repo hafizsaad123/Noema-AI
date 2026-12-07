@@ -54,8 +54,13 @@ const result = await esbuild.build({
   external: [],
   banner: {
     // CJS deps inlined into the ESM bundle expect require, __filename and
-    // __dirname — provide them from import.meta.url.
-    js: "import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);",
+    // __dirname — provide them as GLOBALS (globalThis), never as lexical
+    // declarations: Netlify's function pipeline re-bundles index.mjs and
+    // injects its own `const __filename` shims — a lexical declaration here
+    // would collide ("Identifier '__filename' has already been declared").
+    // When Netlify's shims exist they shadow these globals with the same
+    // values, so both paths work.
+    js: "import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';globalThis.require??=___cr(import.meta.url);globalThis.__filename??=___f(import.meta.url);globalThis.__dirname??=___d(___f(import.meta.url));",
   },
 })
 
